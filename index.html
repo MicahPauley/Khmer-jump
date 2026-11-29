@@ -103,6 +103,7 @@ body.km,body.km *{font-family:'Noto Sans Khmer','Khmer OS','Leelawadee UI',syste
 .opts button{font-family:"Noto Sans Khmer","Khmer OS","Leelawadee UI",sans-serif;font-size:clamp(17px,3.4vw,24px);min-height:54px;padding:6px 4px}
 .opts button small.ip{display:block;font:12px/1.2 system-ui,sans-serif;opacity:.8;margin-top:2px}
 body.noipa .ip,body.noipa .opts button small.ip{display:none!important}
+body.noipa.ipagap .opts button small.ip.na{display:block!important}
 @media (orientation:portrait){.panel{flex-direction:column;align-items:stretch;padding-left:0}.word{text-align:center;flex:none}.opts{flex:none}}
 #rot{display:none;position:fixed;inset:0;z-index:50;background:#0b1226;color:#fff;align-items:center;justify-content:center;flex-direction:column;gap:12px;font-size:20px;font-weight:700;text-align:center}
 #rot span{font-size:64px;display:inline-block;animation:r 2s ease-in-out infinite}
@@ -246,7 +247,7 @@ body.noipa .ip,body.noipa .opts button small.ip{display:none!important}
 
 <div id="game" class="screen hidden">
   <div class="stage"><canvas id="cv" width="960" height="270"></canvas><button id="pauseBtn" aria-label="Pause">❚❚</button><div class="msg" id="msg"></div>
-    <div id="pausePanel" class="hidden"><b>Paused</b><button class="pri" id="resumeBtn">▶ Resume</button><button id="ipaBtn">IPA ✓</button><button id="musBtn2">🎵 Music ✓</button><button id="langBtn2">ខ្មែរ</button><button id="sndBtn2">🔊 Sound ✓</button><button id="menuBtn">✕ Quit to menu</button><p class="hint" id="audst2" style="margin:4px 0 0;color:#fff"></p></div></div>
+    <div id="pausePanel" class="hidden"><b>Paused</b><button class="pri" id="resumeBtn">▶ Resume</button><button id="ipaBtn">IPA ✓</button><button id="ipaGapBtn">🔤 IPA if no audio ✓</button><button id="musBtn2">🎵 Music ✓</button><button id="langBtn2">ខ្មែរ</button><button id="sndBtn2">🔊 Sound ✓</button><button id="menuBtn">✕ Quit to menu</button><p class="hint" id="audst2" style="margin:4px 0 0;color:#fff"></p></div></div>
   <div class="panel"><div class="word" id="q"></div><div class="opts" id="opts"></div></div>
 </div>
 <div id="rot"><span>📱</span>Turn your phone sideways to play</div>
@@ -407,7 +408,7 @@ var KMUI={on:false,rec:new WeakMap(),map:{
 'Leave':'ចាកចេញ','Join':'ចូលរួម','Host a race':'រៀបចំការប្រណាំង','Sign in':'ចូលគណនី','Sign in with Google to join':'ចូលគណនីដោយ Google ដើម្បីចូលរួម',
 'Mark as unknown':'សម្គាល់ថាមិនទាន់ស្គាល់','I know it':'ខ្ញុំដឹងហើយ','Save verse':'រក្សាទុកខគម្ពីរ','💾 Save as level':'💾 រក្សាទុកជាកម្រិត','＋ New level':'＋ កម្រិតថ្មី',
 'My levels':'កម្រិតរបស់ខ្ញុំ','My words':'ពាក្យរបស់ខ្ញុំ','✎ My words':'✎ ពាក្យរបស់ខ្ញុំ','Words':'ពាក្យ','🔁 Reviews':'🔁 ការពិនិត្យឡើងវិញ','🏆 Wins':'🏆 ជ័យជម្នះ',
-'🔊 Listen':'🔊 ស្តាប់','⏹ Stop':'⏹ ឈប់','⏳ Loading audio…':'⏳ កំពុងផ្ទុកសំឡេង…','🔊 Sound ✓':'🔊 សំឡេង ✓','🔇 Sound off':'🔇 បិទសំឡេង','🎵 Music ✓':'🎵 តន្ត្រី ✓','🔇 Music':'🔇 តន្ត្រី',
+'🔊 Listen':'🔊 ស្តាប់','⏹ Stop':'⏹ ឈប់','⏳ Loading audio…':'⏳ កំពុងផ្ទុកសំឡេង…','🔊 Sound ✓':'🔊 សំឡេង ✓','🔇 Sound off':'🔇 បិទសំឡេង','🎵 Music ✓':'🎵 តន្ត្រី ✓','🔤 IPA if no audio ✓':'🔤 IPA ពេលគ្មានសំឡេង ✓','🔤 IPA if no audio':'🔤 IPA ពេលគ្មានសំឡេង','🔇 Music':'🔇 តន្ត្រី',
 '🎲 New suggestions':'🎲 សំណើថ្មី','🎲 Random 20 words':'🎲 ពាក្យចៃដន្យ ២០','🎲 Suggested verses':'🎲 ខគម្ពីរណែនាំ','🔗 Share invite link':'🔗 ចែករំលែកតំណអញ្ជើញ','📖 Host a verse race':'📖 រៀបចំការប្រណាំងខគម្ពីរ',
 'Copy my progress':'ចម្លងវឌ្ឍនភាពរបស់ខ្ញុំ','Load pasted progress':'ផ្ទុកវឌ្ឍនភាពដែលបានបិទភ្ជាប់','Move your progress':'ផ្លាស់ទីវឌ្ឍនភាពរបស់អ្នក',
 'Room code — tell your friends':'លេខកូដបន្ទប់ — ប្រាប់មិត្តភក្តិរបស់អ្នក','Waiting for the host to start the race…':'កំពុងរង់ចាំម្ចាស់បន្ទប់ចាប់ផ្តើមការប្រណាំង…','Turn your phone sideways to play':'បង្វិលទូរសព្ទរបស់អ្នកដោយផ្ដេកដើម្បីលេង',
@@ -675,7 +676,9 @@ function speak(t,queue){
   if(tnHas(t)){tnSpeak(t,queue);return}
   tts(t,queue);
 }
-function setIpaUI(){document.body.classList.toggle('noipa',!showIpa);$('ipaBtn').textContent=showIpa?'IPA ✓':'IPA'}
+var ipaGap=true;try{ipaGap=localStorage.getItem('khmerIpaGap')!=='0'}catch(e){}
+function setIpaUI(){document.body.classList.toggle('noipa',!showIpa);document.body.classList.toggle('ipagap',ipaGap);$('ipaBtn').textContent=showIpa?'IPA ✓':'IPA';$('ipaGapBtn').textContent=ipaGap?'🔤 IPA if no audio ✓':'🔤 IPA if no audio'}
+$('ipaGapBtn').onclick=()=>{ipaGap=!ipaGap;setIpaUI();try{localStorage.setItem('khmerIpaGap',ipaGap?'1':'0')}catch(e){}};
 $('ipaBtn').onclick=()=>{showIpa=!showIpa;setIpaUI();try{localStorage.setItem('khmerIpa',showIpa?'1':'0')}catch(e){}};
 setIpaUI();
 setTimeout(()=>{tnData();updCount();loadIpa()},700);
@@ -1216,7 +1219,7 @@ function setQ(i){
   opts=shuffle([w.km,...others]);
   $('q').textContent=w.en;
   const o=$('opts');o.innerHTML='';
-  opts.forEach((k,n)=>{const b=document.createElement('button');b.textContent=k;const sm=document.createElement('small');sm.className='ip';sm.textContent=ipaOf(k)||' ';b.appendChild(sm);b.onclick=()=>pick(n);o.appendChild(b)});
+  opts.forEach((k,n)=>{const b=document.createElement('button');b.textContent=k;const sm=document.createElement('small');sm.className='ip'+(hasAud(k)?'':' na');sm.textContent=ipaOf(k)||' ';b.appendChild(sm);b.onclick=()=>pick(n);o.appendChild(b)});
 }
 function pick(n){
   if(mode!=='play'||qi>=run.length)return;
