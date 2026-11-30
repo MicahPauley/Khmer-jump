@@ -40,6 +40,7 @@ button.pri{background:var(--acc);border-color:#b8650a;color:#1d1d1f;font-weight:
 /* editor */
 .sheet{position:fixed;inset:0;z-index:20;background:var(--bg);color:var(--fg);display:flex;flex-direction:column;gap:8px;padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));-webkit-user-select:text;user-select:text}
 .sheet h2{margin:0;font-size:18px}
+.sheet .xtop{position:fixed;top:max(8px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));z-index:25;width:40px;height:40px;padding:0;border-radius:50%;font-size:18px;line-height:1;background:var(--card);color:var(--fg);border:1px solid var(--line);box-shadow:0 2px 8px rgba(0,0,0,.25)}
 .sheet textarea{flex:1;min-height:0;width:100%;font:15px/1.4 "Noto Sans Khmer",system-ui,sans-serif;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:10px;resize:none}
 .sheet .row{display:flex;gap:8px;align-items:center}
 .sheet .row button{flex:0 0 auto}
@@ -394,7 +395,7 @@ function layoutSeed(){
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
 
 function tts(t,queue){if(!SND.on)return;try{const sy=window.speechSynthesis;if(!sy)return;if(!queue)sy.cancel();
-  const u=new SpeechSynthesisUtterance(t);u.lang='km-KH';const kv=sy.getVoices().filter(x=>/^km/i.test(x.lang)),vo=kv.find(x=>/google/i.test(x.name))||kv[0];if(vo)u.voice=vo;u.rate=.85;sy.speak(u)}catch(e){}}
+  const u=new SpeechSynthesisUtterance(t);u.lang='km-KH';const kv=sy.getVoices().filter(x=>/^km/i.test(x.lang)),vo=kv.find(x=>/google/i.test(x.name))||kv[0];if(vo)u.voice=vo;u.rate=.85;try{sy.resume()}catch(e){}sy.speak(u)}catch(e){}}
 function checkVoice(){try{const vs=speechSynthesis.getVoices();$('voice').textContent=vs.length&&!vs.some(x=>/^km/i.test(x.lang))?'Note: this device has no Khmer voice installed, so words may not be spoken aloud. Android: install Khmer in Google Text-to-speech settings.':''}catch(e){}}
 try{speechSynthesis.onvoiceschanged=checkVoice}catch(e){}setTimeout(checkVoice,1000);
 
@@ -463,6 +464,14 @@ function kmSet(on){
     $('langbtn').onclick=f;$('langBtn2').onclick=f;
     let on=false;try{on=localStorage.getItem('khmerLang')==='km'}catch(e){}kmSet(on)};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
+/* top-right close button on every page (sheet) */
+(function(){
+  const map={editor:['done'],store:['stdone'],levels:['lvdone'],verses:['vclose'],vread:['vrback'],mp:['mpBack','mpPickBack','mpLeave']};
+  for(const id in map){const sh=document.getElementById(id);if(!sh)continue;
+    const b=document.createElement('button');b.className='xtop';b.textContent='✕';b.setAttribute('aria-label','Close');
+    b.onclick=e=>{e.stopPropagation();for(const x of map[id]){const t=document.getElementById(x);if(t&&t.offsetParent!==null){t.click();return}}};
+    sh.insertBefore(b,sh.firstChild)}
 })();
 var SND={on:true};try{SND.on=localStorage.getItem('khmerSnd')!=='0'}catch(e){}
 var MUS={on:true,ctx:null,timer:0,t:0,step:0,playing:false};
@@ -558,7 +567,16 @@ function unlockAudio(){
     const pr=window.__sil.play();if(pr&&pr.catch)pr.catch(()=>{})}catch(e){}
 }
 function tnCtxGet(){const AC=window.AudioContext||window.webkitAudioContext;if(!tnCtx){try{tnCtx=new AC({sampleRate:16000})}catch(e){tnCtx=new AC()}}return tnCtx}
-addEventListener('pointerdown',function u(){unlockAudio();try{const c=tnCtxGet();c.resume();const b=c.createBuffer(1,1,16000),n=c.createBufferSource();n.buffer=b;n.connect(c.destination);n.start(0)}catch(e){}removeEventListener('pointerdown',u,true)},true);
+/* keep audio alive: phones suspend/interrupt the audio engine (lock screen, calls, app switch, silent switch), so nudge it on every tap and when the app comes back */
+function audioNudge(){
+  try{if(window.__sil&&window.__sil.paused){const pr=window.__sil.play();if(pr&&pr.catch)pr.catch(()=>{})}else if(!window.__sil)unlockAudio()}catch(e){}
+  try{if(tnCtx&&tnCtx.state==='closed')tnCtx=null;const c=tnCtxGet();if(c.state!=='running')c.resume();
+    if(!c.__primed){c.__primed=1;const b=c.createBuffer(1,1,16000),n=c.createBufferSource();n.buffer=b;n.connect(c.destination);n.start(0)}}catch(e){}
+  try{if(MUS.ctx&&MUS.ctx.state!=='running'&&MUS.ctx.state!=='closed')MUS.ctx.resume()}catch(e){}
+}
+for(const ev of ['pointerdown','touchstart','touchend','keydown'])addEventListener(ev,audioNudge,true);
+addEventListener('pageshow',audioNudge);addEventListener('focus',audioNudge);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)audioNudge()});
 /* ---- Bible chapter audio (KHSV, PeakSlab). Loaded only when a verse is played. ---- */
 var BA={P:null,voices:{},ch:null,books:{"លោកុប្បត្តិ":"gen","និក្ខមនំ":"exo","លេវីវិន័យ":"lev","ជនគណនា":"num","ទុតិយកថា":"deu","យ៉ូស្វេ":"jos","ចៅហ្វាយ":"jdg","នាងរស់":"rut","១សាំយូអែល":"1sa","២សាំយូអែល":"2sa","១ពង្សាវតារក្សត្រ":"1ki","២ពង្សាវតារក្សត្រ":"2ki","១របាក្សត្រ":"1ch","២របាក្សត្រ":"2ch","អែសរ៉ា":"ezr","នេហេមា":"neh","នាងអេសធើរ":"est","យ៉ូប":"job","ទំនុកតម្កើង":"psa","សុភាសិត":"pro","សាស្ដា":"ecc","បទចំរៀង":"sol","អេសាយ":"isa","យេរេមា":"jer","បរិទេវ":"lam","អេសេគាល":"eze","ដានីយ៉ែល":"dan","ហូសេ":"hos","យ៉ូអែល":"joe","អេម៉ុស":"amo","អូបាឌា":"oba","យ៉ូណាស":"jon","មីកា":"mic","ណាហ៊ូម":"nah","ហាបាគូក":"hab","សេផានា":"zep","ហាកាយ":"hag","សាការី":"zec","ម៉ាឡាគី":"mal","ម៉ាថាយ":"mat","ម៉ាកុស":"mar","លូកា":"luk","យ៉ូហាន":"joh","កិច្ចការ":"act","រ៉ូម":"rom","១កូរិនថូស":"1co","២កូរិនថូស":"2co","កាឡាទី":"gal","អេភេសូ":"eph","ភីលីព":"phi","កូឡូស":"col","១ថេស្សាឡូនិក":"1th","២ថេស្សាឡូនិក":"2th","១ធីម៉ូថេ":"1ti","២ធីម៉ូថេ":"2ti","ទីតុស":"tit","ភីលេម៉ូន":"phm","ហេប្រឺ":"heb","យ៉ាកុប":"jam","១ពេត្រុស":"1pe","២ពេត្រុស":"2pe","១យ៉ូហាន":"1jo","២យ៉ូហាន":"2jo","៣យ៉ូហាន":"3jo","យូដាស":"jud","វិវរណៈ":"rev","ទំនុកដំកើង":"psa"}};
 function baOpen(){
@@ -657,12 +675,15 @@ function sndSet(on){SND.on=on;try{localStorage.setItem('khmerSnd',on?'1':'0')}ca
 function tnSpeak(t,queue){
   if(!SND.on)return;
   const k=tnKey(t),tok=tnTok;unlockAudio();
-  try{tnCtxGet().resume()}catch(e){setAud('🔇 Audio: this browser has no audio output ('+e.message+')');tts(t,queue);return}
+  try{audioNudge()}catch(e){setAud('🔇 Audio: this browser has no audio output ('+e.message+')');tts(t,queue);return}
   if(!queue){try{speechSynthesis.cancel()}catch(e){}}
   tnChain=tnChain.then(async()=>{
     try{
       const pcm=await tnDecode(k);
       if(!queue&&tok!==tnTok)return;
+      if(tnCtx.state!=='running'){try{await Promise.race([tnCtx.resume(),new Promise(z=>setTimeout(z,500))])}catch(e){}
+        if(tnCtx.state!=='running'){setAud('🔇 Audio paused by the phone: tap the screen once, then try again');tts(t,queue);return}
+        if(!queue&&tok!==tnTok)return}
       const b=tnCtx.createBuffer(1,pcm.length,16000),s=tnCtx.createBufferSource();b.copyToChannel(pcm,0);s.buffer=b;s.connect(tnOut());
       const at=Math.max(tnAt,tnCtx.currentTime+.02);musDuck(b.duration+.3);s.start(at);tnAt=at+b.duration;tnSrcs.push(s);
       s.onended=()=>{tnSrcs=tnSrcs.filter(z=>z!==s)};
