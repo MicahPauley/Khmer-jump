@@ -239,6 +239,12 @@ body.noipa.ipagap .opts button small.ip.na{display:block!important}
   <div id="mpLobby" class="hidden" style="flex:1;min-height:0;display:flex;flex-direction:column;gap:8px">
     <div style="text-align:center"><div class="hint">Room code — tell your friends</div><div id="mpCodeBig" style="font-size:42px;line-height:1.1;font-weight:900;letter-spacing:10px"></div><div class="hint" id="mpInfo"></div></div>
     <div class="lvlist" id="mpPlayers"></div>
+    <div id="mpOwn" class="hidden">
+      <p class="hint" id="mpOwnHint">Everyone brings their own words. Type exactly 30, one per line: <b>the language you know = the language you want to learn</b> (like: water = ទឹក). A line with only one side can be filled in from the dictionary. When you have 30, tap Ready.</p>
+      <textarea id="mpOwnTa" rows="6" spellcheck="false" autocomplete="off" autocapitalize="off" style="width:100%;box-sizing:border-box;font-size:16px" placeholder="water = ទឹក&#10;house = ផ្ទះ"></textarea>
+      <div class="hint" id="mpOwnCt"></div>
+      <div class="row"><button id="mpOwnFill">✨ Fill in</button><button class="pri" id="mpOwnReady" disabled>✔ Ready</button></div>
+    </div>
     <p class="hint hidden" id="mpWait">Waiting for the host to start the race…</p>
     <div class="row" style="justify-content:center"><button id="mpShare">🔗 Share invite link</button></div>
     <div class="row"><button class="pri" id="mpStart">▶ Start race</button><button id="mpLeave" style="margin-left:auto">Leave</button></div>
@@ -2223,6 +2229,9 @@ function mpOpen(){
 function mpCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ';let c='';for(let i=0;i<4;i++)c+=A[Math.random()*A.length|0];return c}
 function mpPickRender(){
   const box=$('mpLv');box.textContent='';let n=0;
+  {const c=document.createElement('div');c.className='lvcard';const t=document.createElement('div');t.className='lvt';
+   const nm=document.createElement('b');nm.textContent="🧑‍🤝‍🧑 Player's words";const sub=document.createElement('span');sub.className='hint';sub.textContent='Everyone adds their own 30 words, then taps Ready';
+   t.append(nm,document.createElement('br'),sub);const b=lvBtn('Host this','pri');b.onclick=()=>mpCreate({name:"Player's words",n:30},[],'##own##');c.append(t,b);box.appendChild(c)}
   for(const l of LV.slice().sort((a,b)=>b.saved-a.saved)){
     const items=parseText(l.text||'').filter(x=>x.en&&x.km);if(items.length<3)continue;n++;
     const c=document.createElement('div');c.className='lvcard';
@@ -2246,7 +2255,7 @@ async function mpCreate(l,items,txt){
       code=c;
     }
     if(!code){mpMsg('Could not find a free code. Try again.');return}
-    const meta={host:me,created:Date.now(),state:'lobby',round:0,text:txt||items.map(x=>x.en+' = '+x.km).join('\n'),lname:l.name,n:l.n||items.length,diff:MP.diff,seed:0};
+    const meta={host:me,created:Date.now(),state:'lobby',round:0,text:txt||items.map(x=>x.en+' = '+x.km).join('\n'),lname:l.name,n:l.n||items.length,diff:MP.diff,seed:0};if(txt==='##own##')meta.own=1;
     await FB.roomSet(code,'meta',meta);
     await FB.roomSet(code,'players/'+me,myInfo());
   }catch(e){mpMsg('Could not create the room ('+(e&&e.code||'error')+'). If this keeps happening, the database rules may still need updating.');return}
@@ -2304,21 +2313,63 @@ async function mpLeave(){
 function mpLobbyRender(){
   const room=MP.room;if(!room)return;const m=room.meta,pl=room.players||{},ids=Object.keys(pl);
   $('mpCodeBig').textContent=MP.code;
-  $('mpInfo').textContent=m.lname+' · '+m.n+' words · '+({easy:'Easy',medium:'Medium',hard:'Hard'}[m.diff]||'Medium');
+  $('mpInfo').textContent=m.lname+' · '+m.n+(m.own?' words each · ':' words · ')+({easy:'Easy',medium:'Medium',hard:'Hard',extreme:'Extreme'}[m.diff]||'Medium');
   const box=$('mpPlayers');box.textContent='';
   for(const u of ids){
     const p=pl[u],c=document.createElement('div');c.className='lvcard';
     const cv=document.createElement('canvas');cv.width=cv.height=40;cv.style.flex='none';
     const g=cv.getContext('2d');g.translate(20,20);try{drawBlock(g,28,SHAPES.indexOf(p.s)>=0?p.s:'square',colorOf(p.c),0,false,gearOf(p))}catch(e){}
     const t=document.createElement('div');t.className='lvt';const nm=document.createElement('b');nm.textContent=String(p.name||'Player').slice(0,16)+(u===FB.uid()?' (you)':'')+(u===m.host?' · host':'');
-    t.appendChild(nm);c.append(cv,t);box.appendChild(c);
+    t.appendChild(nm);
+    if(m.own){const st=document.createElement('div');st.className='hint';st.textContent=p.rdy?'✅ Ready — 30 words in':'✏ Adding words…';t.append(document.createElement('br'),st)}
+    c.append(cv,t);box.appendChild(c);
   }
+  const allRdy=!m.own||ids.every(u=>pl[u]&&pl[u].rdy);
   $('mpStart').classList.toggle('hidden',!MP.host);
-  $('mpStart').textContent=ids.length>1?'▶ Start race ('+ids.length+' players)':'▶ Start (just you)';
+  $('mpStart').disabled=!allRdy;
+  $('mpStart').textContent=!allRdy?'Waiting for everyone to be ready…':ids.length>1?'▶ Start race ('+ids.length+' players)':'▶ Start (just you)';
   $('mpWait').classList.toggle('hidden',MP.host);
+  $('mpWait').textContent=m.own&&!allRdy?'Waiting for everyone to be ready…':'Waiting for the host to start the race…';
+  ownRender(m,pl);
 }
+function ownParse(t){return String(t||'').split('\n').map(l=>l.replace(/^\s*[\d\u17E0-\u17E9]+\s*[.)\-:]\s*/,'').trim()).filter(Boolean).map(l=>{const i=l.search(/=|\t/);if(i<0)return{a:l,b:''};return{a:l.slice(0,i).trim(),b:l.slice(i+1).trim()}}).filter(x=>x.a||x.b)}
+function ownItems(t){return ownParse(t).filter(x=>x.a&&x.b).map(x=>({en:x.a,km:x.b}))}
+function ownRender(m,pl){
+  const on=!!m.own;$('mpOwn').classList.toggle('hidden',!on);if(!on)return;
+  const me=pl[FB.uid()]||{},ta=$('mpOwnTa');
+  if(!MP.ownInit){MP.ownInit=1;try{ta.value=localStorage.getItem('khmerOwnWords')||''}catch(e){}}
+  if(me.rdy&&me.w&&ta.value!==me.w&&document.activeElement!==ta)ta.value=me.w;
+  ta.readOnly=!!me.rdy;
+  const n=ownItems(ta.value).length,tot=ownParse(ta.value).length;
+  $('mpOwnCt').textContent=me.rdy?'You are ready. The host can start any time.':n+' of 30 words'+(tot>n?' · '+(tot-n)+' line'+(tot-n>1?'s':'')+' missing a side':'')+(n>30?' · too many, remove '+(n-30):'');
+  const b=$('mpOwnReady');b.textContent=me.rdy?'✎ Edit my words':'✔ Ready';b.disabled=me.rdy?false:n!==30||tot!==30;
+  $('mpOwnFill').disabled=!!me.rdy;
+}
+async function ownFill(){
+  const ta=$('mpOwnTa'),lines=ta.value.split('\n');let ch=false;$('mpOwnFill').disabled=true;
+  try{for(let i=0;i<lines.length;i++){
+    const t=lines[i].replace(/^\s*[\d\u17E0-\u17E9]+\s*[.)\-:]\s*/,'').trim();if(!t)continue;
+    const j=t.search(/=|\t/);let a=j<0?t:t.slice(0,j).trim(),b=j<0?'':t.slice(j+1).trim();if(a&&b)continue;
+    const one=a||b;
+    if(KH.test(one)){if(typeof dictLook!=='function')continue;const d2=await dictLook(one.replace(/[\u200b]/g,'')).catch(()=>null);if(d2&&d2.gloss){lines[i]=d2.gloss+' = '+one;ch=true}}
+    else if(/[A-Za-z]/.test(one)){if(typeof alignLook!=='function')continue;const k2=await alignLook(one).catch(()=>null);if(k2){lines[i]=one+' = '+k2;ch=true}}
+  }}catch(e){}
+  if(ch)ta.value=lines.join('\n');$('mpOwnFill').disabled=false;try{localStorage.setItem('khmerOwnWords',ta.value)}catch(e){}
+  if(MP.room)ownRender(MP.room.meta,MP.room.players||{});
+}
+$('mpOwnTa').addEventListener('input',()=>{try{localStorage.setItem('khmerOwnWords',$('mpOwnTa').value)}catch(e){}if(MP.room)ownRender(MP.room.meta,MP.room.players||{})});
+$('mpOwnFill').onclick=ownFill;
+$('mpOwnReady').onclick=async()=>{
+  if(!MP.room||!window.FB)return;const me=(MP.room.players||{})[FB.uid()]||{};
+  try{
+    if(me.rdy){await FB.roomUpdate(MP.code,'players/'+FB.uid(),{rdy:0});return}
+    await ownFill();const ta=$('mpOwnTa');if(ownItems(ta.value).length!==30||ownParse(ta.value).length!==30){mpMsg('You need exactly 30 words, each with both sides.');return}
+    mpMsg('');await FB.roomUpdate(MP.code,'players/'+FB.uid(),{w:ta.value.slice(0,6000),rdy:1});
+  }catch(e){mpMsg('Could not save your words ('+(e&&e.code||'error')+').')}
+};
 async function mpStart(){
   if(!MP.host||!MP.room)return;
+  if(MP.room.meta.own){const pl0=MP.room.players||{};if(!Object.keys(pl0).every(u=>pl0[u]&&pl0[u].rdy)){mpMsg('Everyone must be ready first.');return}}
   $('mpStart').disabled=true;
   try{await FB.roomRemove(MP.code,'winner');await FB.roomUpdate(MP.code,'meta',{state:'race',round:(MP.room.meta.round|0)+1,seed:(Math.random()*1e9)|0})}catch(e){mpMsg('Could not start ('+(e&&e.code||'error')+').')}
   $('mpStart').disabled=false;
@@ -2327,6 +2378,7 @@ async function mpStartRace(m){
   VS.on=false;
   const R=RACE;R.on=true;R.code=MP.code;R.round=m.round|0;R.seed=m.seed|0;R.diff=m.diff||'medium';R.fin=false;R.spec=false;R.over=false;R.celeb=false;R.conf=[];R.win=null;R.sig='';R.lt=0;R.note='';$('msg').className='msg';
   if(typeof m.text==='string'&&m.text.indexOf('##verse##\n')===0){const pr=m.text.split('\n'),ref=pr[1]||'Verse',vt=pr.slice(2).join('\n');VS.on=true;VS.ref=ref;VS.items=vChunks(vt).map(c=>({en:ref,km:c}));VS.nwords=vWords(vt).length;R.items=VS.items}
+  else if(m.own){VS.on=false;const mp0=(MP.room&&MP.room.players||{})[FB.uid()]||{};R.items=ownItems(mp0.w);if(R.items.length<3){mpMsg('Your words were not found.');R.on=false;return}}
   else{VS.on=false;R.items=parseText(m.text).filter(x=>x.en&&x.km)}
   R.prevLv=curLv;curLv=null;
   $('mp').classList.add('hidden');$('menu').classList.add('hidden');goFull();
