@@ -1307,7 +1307,7 @@ function abStep(dt){
     return true}
   const b=AB.box;
   if(b){b.bx+=.55*v*dt;if(b.res){b.lt-=dt;if(b.lt<=0)abClear()}else if(b.bx-d<-140)abClear()}
-  else if(!VS.on&&run.length>=8&&qi>=AB.nextQ&&qi<run.length-3)abSpawn();
+  else if(abRace()&&!VS.on&&run.length>=8&&qi>=AB.nextQ&&qi<run.length-3)abSpawn();
   return false}
 function abPos(){
   const b=AB.box,el=AB.el;if(!el)return;
