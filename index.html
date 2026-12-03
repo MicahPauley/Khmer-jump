@@ -167,7 +167,7 @@ body.noipa.ipagap .opts button small.ip.na{display:block!important}
 
 <div id="store" class="sheet hidden">
   <h2>🏅 Accolades · <span id="stpts"></span></h2>
-  <div class="row" id="sttabs"><button class="stab sel" data-p="1">Words</button><button class="stab" data-p="2">🏆 Wins</button><button class="stab" data-p="3">🔁 Reviews</button><button class="stab" data-p="4">📖 Verses</button><button class="stab" data-p="5">🔮 Runes</button></div>
+  <div class="row" id="sttabs"><button class="stab sel" data-p="1">Words</button><button class="stab" data-p="2">🏆 Wins</button><button class="stab" data-p="3">🔁 Reviews</button><button class="stab" data-p="4">📖 Verses</button><button class="stab" data-p="5">💎 Gems</button></div>
   <div id="stp1">
   <div id="stprev" style="display:flex;justify-content:center"></div>
   <p class="hint">Finish a level 100% and every new word in it counts as learned. Replaying a level never adds to your count. A new color unlocks at 200, 400, 600 and 800 words, then Shiny Diamond at 1,000, and you earn a hat halfway to each color (100, 300, 500, 700 and 900). At 1,000 you can prestige for a new shape, and the colors start over.</p>
@@ -1720,7 +1720,7 @@ var SCOLS=[['Obsidian','#2b2b3a','#6b6b8a','#0b0b14',4000],['Solar Gold','#ffc40
 function secTile(){const b=stEl('button','wbtn lk');b.disabled=true;b.textContent='？';b.style.cssText='font-size:26px;font-weight:800;opacity:.55';b.setAttribute('aria-label','Secret accolade');return b}
 var S={learned:{},base:0,prestige:0,eqC:'orange',eqS:'square',eqH:'',eqG:{},mpWins:0,reviewed:0,eqP:'',vmem:0,eqA:''};
 try{const r=JSON.parse(localStorage.getItem('khmerStore')||'null');if(r&&typeof r==='object'){S.learned=Object.assign({},r.learned||{});S.base=r.base|0;S.prestige=Math.min(MAXP,r.prestige|0);S.eqC=r.eqC||'orange';S.eqS=r.eqS||'square';S.eqH=r.eqH||'';S.eqG=(r.eqG&&typeof r.eqG==='object')?r.eqG:{};S.mpWins=r.mpWins|0;S.reviewed=r.reviewed|0;S.eqP=r.eqP||'';S.vmem=r.vmem|0;S.eqA=r.eqA||''}}catch(e){}
-/* ===== combo runes ===== */
+/* ===== combo gems ===== */
 var COMBO=null,CINFO=null,RUNE_C=null,RUNE_NEW={},RN_SEL=1;
 const RUNES=['Pebble','Twig','Dewdrop','Ember','Moss','Clay','Reed','Flint','Copper','Ash','Willow','Bronze','Amber','Tide','Iron','Thorn','Cinder','Jade','Gale','Silver','Frost','Coral','Obsidian','Lightning','Garnet','Moonstone','Tempest','Ruby','Starlight','Gold','Phoenix','Emerald','Dragonscale','Aurora','Eclipse','Diamond','Celestial','Nova','Eternal','Angkor Crown'];
 function runeNorm(k){return String(k||'').replace(/[​\s]/g,'')}
@@ -1744,10 +1744,61 @@ function runeNote(list){ /* call with the keys that were just learned */
 }
 function runeMsg(){
   const gs=Object.keys(RUNE_NEW).map(Number).sort((a,b)=>b-a);RUNE_NEW={};if(!gs.length)return '';
-  return ' 🔮 Combo runes: '+gs.slice(0,3).map(g=>RUNES[g-1]+(RUNE_LAST[g]>1?' ×'+RUNE_LAST[g]:'')).join(', ')+(gs.length>3?' +'+(gs.length-3)+' more':'');
+  return ' 💎 Combo gems: '+gs.slice(0,3).map(g=>RUNES[g-1]+(RUNE_LAST[g]>1?' ×'+RUNE_LAST[g]:'')).join(', ')+(gs.length>3?' +'+(gs.length-3)+' more':'');
 }
 var RUNE_LAST={};
-const RUNE_STROKES=[[0,-14,10,-4],[0,-14,-10,-4],[0,-2,10,8],[0,-2,-10,8],[0,6,10,14],[-8,0,8,0]];
+function gl_ell(c,x,y,rx,ry,r){c.beginPath();c.ellipse(x,y,rx,ry,r||0,0,7);c.fill();c.stroke()}
+function gl_poly(c,p){c.beginPath();p.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.closePath();c.fill();c.stroke()}
+function gl_g(c,x0,y0,x1,y1,a,b){const g=c.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,a);g.addColorStop(1,b);return g}
+function gl_cut(c,main,light,dark){ /* classic brilliant-cut gem */
+  c.fillStyle=main;gl_poly(c,[[-9,-12],[9,-12],[15,-3],[0,15],[-15,-3]]);
+  c.fillStyle=light;gl_poly(c,[[-9,-12],[9,-12],[15,-3],[-15,-3]]);
+  c.strokeStyle=dark;c.lineWidth=1;c.beginPath();c.moveTo(-5,-3);c.lineTo(0,15);c.moveTo(5,-3);c.lineTo(0,15);c.moveTo(-9,-12);c.lineTo(-5,-3);c.moveTo(9,-12);c.lineTo(5,-3);c.moveTo(0,-12);c.lineTo(-5,-3);c.moveTo(0,-12);c.lineTo(5,-3);c.stroke();
+  c.fillStyle='rgba(255,255,255,.85)';c.beginPath();c.ellipse(-6,-8,2.2,1.2,-.5,0,7);c.fill();
+}
+function gl_star(c,x,y,R,r,n,rot){c.beginPath();for(let i=0;i<n*2;i++){const a=rot+i*Math.PI/n,rr=i%2?r:R;c.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}c.closePath();c.fill();c.stroke()}
+const GEM_ICONS=[null,
+function(c){c.fillStyle='#8f9296';gl_ell(c,-3,3,13,9,-.2);c.fillStyle='#b9bcc0';c.strokeStyle='transparent';gl_ell(c,-7,-1,5,2.6,-.35);c.strokeStyle='rgba(0,0,0,.5)';c.fillStyle='#74777b';gl_ell(c,10,10,6,4,.2)},
+function(c){c.strokeStyle='#6b4423';c.lineWidth=4;c.lineCap='round';c.beginPath();c.moveTo(-14,13);c.lineTo(11,-11);c.moveTo(-3,3);c.lineTo(8,7);c.moveTo(3,-4);c.lineTo(-5,-12);c.stroke();c.strokeStyle='rgba(0,0,0,.4)';c.lineWidth=1;c.stroke();c.fillStyle='#4caf50';gl_ell(c,14,-14,6,3,-.8);gl_ell(c,11,9,5,2.6,.5);gl_ell(c,-8,-14,5,2.6,.9)},
+function(c){c.fillStyle=gl_g(c,0,-17,0,18,'#bdeaff','#2f8fe0');c.beginPath();c.moveTo(0,-17);c.bezierCurveTo(4,-8,12,-1,12,7);c.bezierCurveTo(12,14,6,18,0,18);c.bezierCurveTo(-6,18,-12,14,-12,7);c.bezierCurveTo(-12,-1,-4,-8,0,-17);c.fill();c.stroke();c.fillStyle='rgba(255,255,255,.85)';c.beginPath();c.ellipse(-4.5,7,2,5,.3,0,7);c.fill()},
+function(c){const f=(s,col)=>{c.save();c.scale(s,s);c.fillStyle=col;c.beginPath();c.moveTo(0,-17);c.bezierCurveTo(10,-6,14,2,8,12);c.bezierCurveTo(5,17,-5,17,-8,12);c.bezierCurveTo(-14,3,-6,-4,0,-17);c.fill();c.restore()};c.shadowColor='#ff8a00';c.shadowBlur=8;f(1,'#e8480c');c.shadowBlur=0;c.translate(0,5);f(.62,'#ffb300');c.translate(0,4);f(.34,'#fff3a0')},
+function(c){c.fillStyle='#3f8a34';c.strokeStyle='#245a1e';gl_ell(c,-8,6,9,8,0);gl_ell(c,3,2,11,10,0);gl_ell(c,11,8,7,7,0);c.fillStyle='#6fc25a';for(const q of[[-9,3],[2,-2],[9,5],[5,8],[-3,9],[12,10]]){c.beginPath();c.arc(q[0],q[1],1.8,0,7);c.fill()}},
+function(c){c.fillStyle=gl_g(c,-12,0,12,0,'#c9743f','#8e4524');c.beginPath();c.moveTo(-7,-12);c.bezierCurveTo(-17,-2,-13,12,-6,15);c.lineTo(6,15);c.bezierCurveTo(13,12,17,-2,7,-12);c.closePath();c.fill();c.stroke();c.fillStyle='#a85a2f';gl_ell(c,0,-13,8,3,0);c.fillStyle='#3a1d0e';gl_ell(c,0,-13,5.5,1.8,0);c.strokeStyle='rgba(60,25,10,.6)';c.lineWidth=1.4;c.beginPath();c.moveTo(-13,-1);c.quadraticCurveTo(0,4,13,-1);c.stroke()},
+function(c){c.strokeStyle='#5a9a3a';c.lineWidth=1.6;c.lineCap='round';c.beginPath();for(const x of[-9,0,9]){c.moveTo(x,16);c.lineTo(x+(x?x/4:0),-8)}c.stroke();c.fillStyle='#7a4a22';c.strokeStyle='#3d230f';c.lineWidth=1;for(const q of[[-9,-2,-12],[0,-8,-5],[9,-4,-6]]){c.beginPath();c.roundRect?c.roundRect(q[0]-2.8+q[0]/4*0,q[1]-6,5.6,13,2.5):c.rect(q[0]-2.8,q[1]-6,5.6,13);c.fill();c.stroke()}},
+function(c){c.fillStyle='#4b4e55';gl_poly(c,[[0,-17],[11,2],[5,16],[-5,16],[-11,2]]);c.fillStyle='#6d717a';gl_poly(c,[[0,-17],[11,2],[0,2]]);c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=1;c.beginPath();c.moveTo(0,-17);c.lineTo(-3,6);c.stroke();c.fillStyle='#ffd23f';c.strokeStyle='#ff8a00';gl_star(c,12,-11,5,1.6,4,0)},
+function(c){c.fillStyle=gl_g(c,-12,-12,12,12,'#f0a36a','#a4501f');c.beginPath();c.arc(0,0,14,0,7);c.fill();c.stroke();c.strokeStyle='#7a3714';c.lineWidth=2;c.beginPath();c.arc(0,0,9.5,0,7);c.stroke();c.strokeStyle='rgba(255,230,200,.8)';c.lineWidth=2;c.beginPath();c.arc(0,0,11.5,3.6,4.8);c.stroke();c.fillStyle='#7a3714';c.fillRect(-1.5,-5,3,10)},
+function(c){c.strokeStyle='rgba(215,215,215,.9)';c.lineWidth=2.2;c.lineCap='round';c.beginPath();c.moveTo(0,0);c.bezierCurveTo(-6,-5,6,-9,0,-13);c.bezierCurveTo(-3,-16,3,-18,2,-16);c.stroke();c.fillStyle='#a8a59f';c.strokeStyle='rgba(0,0,0,.5)';c.lineWidth=1;gl_poly(c,[[-16,15],[-10,3],[-4,7],[1,0],[8,7],[11,3],[16,15]]);c.fillStyle='#8a8781';for(const q of[[-6,11],[4,10],[10,12]]){c.beginPath();c.arc(q[0],q[1],1.6,0,7);c.fill()}},
+function(c){c.strokeStyle='#6b4423';c.lineWidth=3;c.lineCap='round';c.beginPath();c.moveTo(-16,-8);c.quadraticCurveTo(0,-20,16,-8);c.stroke();c.strokeStyle='#4caf50';c.lineWidth=1.6;for(const x of[-12,-7,-2,3,8,13]){const y=-14+Math.abs(x)*.28+ (x<0?0:0);c.beginPath();c.moveTo(x,y);c.bezierCurveTo(x+2,y+9,x-2,y+14,x+1,16-Math.abs(x)*.2);c.stroke()}c.fillStyle='#6fc25a';for(const x of[-12,-2,8]){gl_ell(c,x+1,10,1.6,3.2,.3)}},
+function(c){c.fillStyle='#c0392b';gl_poly(c,[[-7,-18],[-1,-4],[3,-4],[-2,-18]]);gl_poly(c,[[7,-18],[1,-4],[-3,-4],[2,-18]]);c.fillStyle=gl_g(c,-11,-6,11,16,'#e0a060','#8a5420');c.beginPath();c.arc(0,6,12,0,7);c.fill();c.stroke();c.fillStyle='#f6d3a0';gl_star(c,0,6,6.5,2.8,5,-Math.PI/2)},
+function(c){c.fillStyle=gl_g(c,-10,-12,10,14,'#ffd36a','#e0780c');c.beginPath();c.moveTo(0,-16);c.bezierCurveTo(10,-14,15,-4,13,6);c.bezierCurveTo(11,15,4,17,-3,16);c.bezierCurveTo(-12,14,-15,6,-13,-4);c.bezierCurveTo(-11,-12,-6,-15,0,-16);c.fill();c.stroke();c.fillStyle='rgba(255,255,255,.55)';c.beginPath();c.ellipse(-6,-6,3,5,.5,0,7);c.fill();c.fillStyle='rgba(70,35,0,.8)';c.beginPath();c.ellipse(3,3,3.2,1.6,.4,0,7);c.fill();c.strokeStyle='rgba(70,35,0,.8)';c.lineWidth=.8;c.beginPath();c.moveTo(0,2);c.lineTo(-2,-1);c.moveTo(1,4);c.lineTo(-1,7);c.moveTo(6,2);c.lineTo(8,-1);c.stroke()},
+function(c){c.fillStyle=gl_g(c,0,-8,0,16,'#3d9be0','#14508f');c.beginPath();c.moveTo(-17,0);for(let x=-17;x<=17;x+=2)c.lineTo(x,-2+Math.sin(x*.28)*5);c.lineTo(17,16);c.lineTo(-17,16);c.closePath();c.fill();c.stroke();c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=1.8;c.beginPath();for(let x=-17;x<=17;x+=2)c.lineTo(x,-2+Math.sin(x*.28)*5);c.stroke();c.strokeStyle='rgba(255,255,255,.5)';c.beginPath();for(let x=-17;x<=17;x+=2)c.lineTo(x,8+Math.sin(x*.28+2)*3);c.stroke()},
+function(c){c.fillStyle=gl_g(c,0,-8,0,14,'#8a909a','#4b5058');gl_poly(c,[[-17,-8],[13,-8],[9,-3],[4,-1],[4,6],[10,10],[10,14],[-10,14],[-10,10],[-4,6],[-4,-1],[-10,-3]]);c.fillStyle='rgba(255,255,255,.4)';c.fillRect(-14,-8,24,2)},
+function(c){c.strokeStyle='#4a6b2a';c.lineWidth=4;c.lineCap='round';c.beginPath();c.moveTo(-4,16);c.bezierCurveTo(-6,4,6,-2,4,-14);c.stroke();c.fillStyle='#8a2f2f';c.strokeStyle='rgba(0,0,0,.5)';c.lineWidth=1;gl_poly(c,[[-3,8],[-15,3],[-4,3]]);gl_poly(c,[[4,-1],[16,-5],[4,-6]]);gl_poly(c,[[4,-14],[8,-19],[6,-12]]);gl_poly(c,[[-4,13],[-14,15],[-5,10]])},
+function(c){c.fillStyle='#2a2a30';c.shadowColor='#ff6a00';c.shadowBlur=8;gl_poly(c,[[-13,4],[-8,-10],[2,-14],[12,-8],[14,4],[6,13],[-6,14]]);c.shadowBlur=0;c.strokeStyle='#ff8a1a';c.lineWidth=1.8;c.lineCap='round';c.beginPath();c.moveTo(-8,-6);c.lineTo(-2,0);c.lineTo(-5,8);c.moveTo(-2,0);c.lineTo(6,-3);c.lineTo(9,4);c.moveTo(3,-11);c.lineTo(6,-3);c.stroke();c.fillStyle='#ffd23f';c.beginPath();c.arc(-2,0,1.8,0,7);c.fill()},
+function(c){c.beginPath();c.arc(0,0,14,0,7);c.arc(0,0,5.5,0,7,true);c.fillStyle=gl_g(c,-12,-12,12,12,'#6fe0a4','#1c8a5a');c.fill('evenodd');c.stroke();c.strokeStyle='rgba(255,255,255,.7)';c.lineWidth=2;c.beginPath();c.arc(0,0,11,3.7,4.7);c.stroke();c.strokeStyle='rgba(0,0,0,.35)';c.lineWidth=1;c.beginPath();c.arc(0,0,8.8,0,7);c.stroke()},
+function(c){c.strokeStyle='#e8f6ff';c.lineWidth=2.4;c.lineCap='round';c.beginPath();c.moveTo(-16,-6);c.bezierCurveTo(-2,-6,8,-8,10,-13);c.bezierCurveTo(11,-17,5,-18,4,-14);c.moveTo(-16,2);c.bezierCurveTo(0,2,12,2,14,6);c.bezierCurveTo(15,10,10,11,9,8);c.moveTo(-12,10);c.bezierCurveTo(-4,10,2,11,4,14);c.stroke()},
+function(c){c.fillStyle=gl_g(c,0,-6,0,14,'#e8ecf2','#8d96a4');gl_poly(c,[[-15,7],[-10,-5],[10,-5],[15,7]]);c.fillStyle=gl_g(c,0,7,0,15,'#aab2c0','#6a7280');gl_poly(c,[[-15,7],[15,7],[15,14],[-15,14]]);c.fillStyle='rgba(255,255,255,.8)';c.fillRect(-8,-3,12,2)},
+function(c){c.strokeStyle='#bfe9ff';c.lineWidth=2.2;c.lineCap='round';for(let i=0;i<6;i++){c.save();c.rotate(i*Math.PI/3);c.beginPath();c.moveTo(0,0);c.lineTo(0,-16);c.moveTo(0,-9);c.lineTo(-4,-13);c.moveTo(0,-9);c.lineTo(4,-13);c.stroke();c.restore()}c.fillStyle='#fff';c.beginPath();c.arc(0,0,2.4,0,7);c.fill()},
+function(c){c.strokeStyle='#ff6f86';c.lineWidth=3.6;c.lineCap='round';c.beginPath();for(const l of[[0,16,0,0],[0,9,-8,0],[-8,0,-10,-9],[0,0,-3,-9],[0,0,7,-7],[7,-7,7,-15],[0,11,9,5]]){c.moveTo(l[0],l[1]);c.lineTo(l[2],l[3])}c.stroke();c.fillStyle='#ffc2cd';for(const q of[[-10,-9],[-3,-9],[7,-15],[9,5],[-8,0]]){c.beginPath();c.arc(q[0],q[1],2.2,0,7);c.fill()}},
+function(c){c.fillStyle=gl_g(c,-8,-14,10,14,'#4a3a6a','#0c0c12');gl_poly(c,[[-4,16],[-12,-2],[-2,-16],[8,-8],[12,10]]);c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=1.4;c.beginPath();c.moveTo(-8,-1);c.lineTo(-2,-12);c.moveTo(2,-9);c.lineTo(7,-5);c.stroke()},
+function(c){c.shadowColor='#ffe14d';c.shadowBlur=8;c.fillStyle='#ffd91a';gl_poly(c,[[4,-17],[-8,3],[-1,3],[-5,17],[10,-4],[2,-4],[8,-17]])},
+function(c){gl_cut(c,'#7a1626','#a82038','#4a0c16')},
+function(c){const g=gl_g(c,-12,-12,12,12,'#ffffff','#a9b9e8');c.fillStyle=g;c.beginPath();c.ellipse(0,0,13,15,0,0,7);c.fill();c.stroke();c.fillStyle='rgba(120,150,230,.55)';c.beginPath();c.ellipse(4,4,8,10,.4,0,7);c.fill();c.fillStyle='rgba(255,255,255,.95)';c.beginPath();c.arc(-3,-3,6,0,7);c.fill();c.fillStyle='#cdd8f5';c.beginPath();c.arc(-1,-4,5,0,7);c.fill()},
+function(c){c.fillStyle='#4b4f63';gl_ell(c,-6,-3,9,7,0);gl_ell(c,4,-5,10,8,0);gl_ell(c,10,0,6,5,0);c.fillRect(-14,-3,28,6);c.fillStyle='#ffd91a';c.strokeStyle='#b38f00';gl_poly(c,[[3,2],[-4,10],[0,10],[-3,18],[6,8],[2,8],[6,2]]);c.strokeStyle='#8fc8ff';c.lineWidth=1.6;c.lineCap='round';c.beginPath();c.moveTo(-11,8);c.lineTo(-13,13);c.moveTo(-6,10);c.lineTo(-8,15);c.moveTo(11,8);c.lineTo(9,13);c.stroke()},
+function(c){gl_cut(c,'#d1103a','#ff4a6a','#7a0820')},
+function(c){c.shadowColor='#fff3a0';c.shadowBlur=9;c.fillStyle='#fff3a0';c.strokeStyle='#e0a800';gl_star(c,0,0,16,4.5,4,-Math.PI/2);c.fillStyle='#fff';gl_star(c,10,-11,5,1.6,4,-Math.PI/2);gl_star(c,-11,11,4,1.3,4,-Math.PI/2)},
+function(c){const bar=(x,y,w)=>{c.fillStyle=gl_g(c,0,y-7,0,y+7,'#ffe27a','#c98a00');gl_poly(c,[[x-w/2+2,y-6],[x+w/2-2,y-6],[x+w/2+2,y+6],[x-w/2-2,y+6]]);c.fillStyle='rgba(255,255,255,.6)';c.fillRect(x-w/2+3,y-4.5,w-8,1.6)};bar(-8,10,15);bar(9,10,15);bar(0,-2,15)},
+function(c){const g=gl_g(c,0,-14,0,10,'#ffcf3a','#e8480c');c.fillStyle=g;gl_poly(c,[[0,-1],[-8,-7],[-17,-15],[-13,-3],[-18,1],[-9,3],[-12,9],[-3,5]]);gl_poly(c,[[0,-1],[8,-7],[17,-15],[13,-3],[18,1],[9,3],[12,9],[3,5]]);c.fillStyle='#ffb300';gl_ell(c,0,2,3.4,8,0);c.fillStyle='#ffe27a';c.beginPath();c.arc(0,-8,3.2,0,7);c.fill();c.stroke();c.fillStyle='#e8480c';gl_poly(c,[[-3,9],[0,18],[3,9]]);c.fillStyle='#ff8a00';gl_poly(c,[[-6,8],[-9,15],[-2,10]]);gl_poly(c,[[6,8],[9,15],[2,10]])},
+function(c){c.fillStyle=gl_g(c,-14,-14,14,14,'#32d98a','#0a6a42');gl_poly(c,[[-9,-14],[9,-14],[15,-8],[15,8],[9,14],[-9,14],[-15,8],[-15,-8]]);c.fillStyle='#0b7a4a';gl_poly(c,[[-6,-9],[6,-9],[10,-5],[10,5],[6,9],[-6,9],[-10,5],[-10,-5]]);c.strokeStyle='rgba(255,255,255,.5)';c.lineWidth=1.2;c.beginPath();c.moveTo(-9,-14);c.lineTo(-6,-9);c.moveTo(9,-14);c.lineTo(6,-9);c.moveTo(-9,14);c.lineTo(-6,9);c.moveTo(9,14);c.lineTo(6,9);c.stroke();c.fillStyle='rgba(255,255,255,.7)';c.fillRect(-5,-7,6,1.6)},
+function(c){for(let r=0;r<3;r++)for(let i=-2;i<=2;i++){const x=i*7+(r%2?3.5:0),y=-8+r*8;c.fillStyle=(r+i)%2?'#1fa37a':'#c0392b';c.strokeStyle='rgba(0,0,0,.5)';c.lineWidth=1;c.beginPath();c.arc(x,y,6.2,0,Math.PI);c.lineTo(x-6.2,y);c.fill();c.stroke();c.strokeStyle='rgba(255,255,255,.35)';c.beginPath();c.arc(x,y,3.4,.3,Math.PI-.3);c.stroke()}},
+function(c){c.shadowColor='#5cffc4';c.shadowBlur=8;c.lineCap='round';c.lineWidth=5;for(const [col,off] of[['rgba(61,255,176,.9)',-9],['rgba(122,92,255,.9)',0],['rgba(255,91,232,.85)',9]]){c.strokeStyle=col;c.beginPath();for(let x=-16;x<=16;x+=2)c.lineTo(x,off+Math.sin(x*.22+off*.2)*5);c.stroke()}c.shadowBlur=0;c.fillStyle='#fff';for(const q of[[-12,-15],[10,-13],[14,12],[-14,13]]){c.beginPath();c.arc(q[0],q[1],1.1,0,7);c.fill()}},
+function(c){c.shadowColor='#ffcf4a';c.shadowBlur=12;const g=c.createRadialGradient(0,0,8,0,0,17);g.addColorStop(0,'rgba(255,230,140,1)');g.addColorStop(1,'rgba(255,170,40,0)');c.fillStyle=g;c.beginPath();c.arc(0,0,17,0,7);c.fill();c.shadowBlur=0;c.fillStyle='#050508';c.strokeStyle='#ffd966';c.lineWidth=1.6;c.beginPath();c.arc(0,0,10,0,7);c.fill();c.stroke()},
+function(c){gl_cut(c,'#8fd6ff','#e9f8ff','#4aa3d8');c.fillStyle='#fff';c.strokeStyle='#bfeaff';gl_star(c,12,-13,4.5,1.2,4,-Math.PI/2)},
+function(c){c.fillStyle=gl_g(c,-8,-8,8,8,'#b38cff','#3a2a8a');c.beginPath();c.arc(0,0,9,0,7);c.fill();c.stroke();c.strokeStyle='#ffd966';c.lineWidth=2.2;c.beginPath();c.ellipse(0,0,16,5,-.45,Math.PI*1.02,Math.PI*1.98+.02);c.stroke();c.fillStyle='#fff';gl_star(c,-13,-12,3.2,1,4,-Math.PI/2);gl_star(c,13,12,3,1,4,-Math.PI/2);c.strokeStyle='#ffd966';c.beginPath();c.ellipse(0,0,16,5,-.45,0.02,Math.PI+.02);c.stroke()},
+function(c){c.shadowColor='#ffb300';c.shadowBlur=10;c.fillStyle='#ffd23f';c.strokeStyle='#ff8a00';gl_star(c,0,0,17,7,12,-Math.PI/2);c.shadowBlur=0;c.fillStyle='#fff7c2';c.beginPath();c.arc(0,0,5,0,7);c.fill()},
+function(c){c.shadowColor='#7ad7ff';c.shadowBlur=8;c.lineWidth=4.2;c.lineCap='round';c.strokeStyle=gl_g(c,-16,0,16,0,'#7ad7ff','#ff7ae8');c.beginPath();for(let a=0;a<=Math.PI*2+.05;a+=.1){const d=1+Math.sin(a)*Math.sin(a),x=15*Math.cos(a)/d,y=15*Math.sin(a)*Math.cos(a)/d;a?c.lineTo(x,y):c.moveTo(x,y)}c.stroke()},
+function(c){c.shadowColor='#ffd23f';c.shadowBlur=9;c.fillStyle=gl_g(c,0,-18,0,15,'#ffe27a','#c98a00');c.strokeStyle='#7a5200';c.lineWidth=1;c.fillRect(-15,10,30,5);c.strokeRect(-15,10,30,5);gl_poly(c,[[-5,10],[-5,0],[-3,-8],[0,-18],[3,-8],[5,0],[5,10]]);gl_poly(c,[[-14,10],[-14,3],[-11,-4],[-8,-10],[-6,-4],[-5,3],[-5,10]]);gl_poly(c,[[14,10],[14,3],[11,-4],[8,-10],[6,-4],[5,3],[5,10]]);c.shadowBlur=0;c.strokeStyle='rgba(122,82,0,.7)';c.beginPath();c.moveTo(-4,4);c.lineTo(4,4);c.moveTo(-3.5,-3);c.lineTo(3.5,-3);c.stroke();c.fillStyle='#e0245e';c.beginPath();c.arc(0,6,2.2,0,7);c.fill()}
+];
 function drawRune(c,t,cx,cy,r,on){
   c.save();c.translate(cx,cy);
   const hue=25+(t-1)*8.5,sat=on?30+t*1.6:8,lig=on?46+t*.35:24;
@@ -1756,24 +1807,24 @@ function drawRune(c,t,cx,cy,r,on){
   if(on&&t>=34){c.shadowColor=lit;c.shadowBlur=t>=40?14:9}
   c.strokeStyle=col;c.lineWidth=t>=40?4:2.5;c.beginPath();c.arc(0,0,r-2.5,0,7);c.stroke();
   if(on&&t>=38){c.lineWidth=1.5;c.beginPath();c.arc(0,0,r-7,0,7);c.stroke()}
-  c.shadowBlur=on&&t>=30?6:0;if(on&&t>=30)c.shadowColor=lit;
-  const k=r/20;c.lineCap='round';c.lineJoin='round';c.strokeStyle=on?lit:'#3a4060';c.lineWidth=2.8*k;
-  c.beginPath();c.moveTo(0,-14*k);c.lineTo(0,14*k);
-  for(let i=0;i<6;i++)if(t>>i&1){const s=RUNE_STROKES[i];c.moveTo(s[0]*k,s[1]*k);c.lineTo(s[2]*k,s[3]*k)}
-  c.stroke();
-  if(t===40&&on){c.fillStyle='#ffd23f';c.beginPath();c.moveTo(-9*k,-17*k);c.lineTo(-9*k,-23*k);c.lineTo(-4.5*k,-19*k);c.lineTo(0,-25*k);c.lineTo(4.5*k,-19*k);c.lineTo(9*k,-23*k);c.lineTo(9*k,-17*k);c.closePath();c.fill()}
+  c.shadowBlur=0;
+  const k=r*.72/20,ic=GEM_ICONS[t];
+  if(ic){
+    if(on){c.save();c.scale(k,k);c.lineWidth=1.1;c.lineJoin='round';c.strokeStyle='rgba(0,0,0,.45)';try{ic(c)}catch(e){}c.restore()}
+    else{const sz=Math.ceil(r*2),oc=document.createElement('canvas');oc.width=oc.height=sz;const o=oc.getContext('2d');o.translate(sz/2,sz/2);o.scale(k,k);o.lineWidth=1.1;o.lineJoin='round';o.strokeStyle='rgba(0,0,0,.45)';try{ic(o)}catch(e){}o.setTransform(1,0,0,1,0,0);o.globalCompositeOperation='source-in';o.fillStyle='#2e3555';o.fillRect(0,0,sz,sz);c.drawImage(oc,-sz/2,-sz/2)}
+  }
   c.restore();
 }
 function stRenderRN(){
   const box=$('strn');if(!box)return;box.textContent='';
   if(!COMBO){box.appendChild(stEl('p','hint','Loading the combo word list…'));return}
   const cn=runeCounts();let tot=0,kinds=0,pow=0;for(let g=1;g<=40;g++){tot+=cn[g];if(cn[g])kinds++;pow+=cn[g]*g}
-  const h=stEl('p','','🔮 '+tot.toLocaleString()+' combo rune'+(tot===1?'':'s')+' · '+kinds+' of 40 kinds');h.style.cssText='text-align:center;font-weight:800;font-size:18px;margin:6px 0';box.appendChild(h);
-  box.appendChild(stEl('p','hint','Learn a combo word to earn a rune. Group 1 = easiest, 40 = hardest. Tap a rune to see its words. Power: '+pow.toLocaleString()));
+  const h=stEl('p','','💎 '+tot.toLocaleString()+' combo gem'+(tot===1?'':'s')+' · '+kinds+' of 40 kinds');h.style.cssText='text-align:center;font-weight:800;font-size:18px;margin:6px 0';box.appendChild(h);
+  box.appendChild(stEl('p','hint','Learn a combo word to earn a gem. Group 1 = easiest, 40 = hardest. Tap a gem to see its words. Power: '+pow.toLocaleString()));
   const g=stEl('div','wgrid');
   for(let t=1;t<=40;t++){
     const on=cn[t]>0,b=stEl('button','wbtn'+(RN_SEL===t?' sel':'')+(on?'':' lk'));
-    b.title=RUNES[t-1]+' Rune · group '+t;b.setAttribute('aria-label',RUNES[t-1]+' Rune');
+    b.title=RUNES[t-1]+' Gem · group '+t;b.setAttribute('aria-label',RUNES[t-1]+' Gem');
     const cv=document.createElement('canvas');cv.width=cv.height=56;cv.className='stcv';
     const c=cv.getContext('2d');drawRune(c,t,28,28,25,on);
     if(on){c.fillStyle='#e63946';c.beginPath();c.arc(44,12,10,0,7);c.fill();c.fillStyle='#fff';c.font='bold 11px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(fmtK(cn[t]),44,12)}
@@ -1783,7 +1834,7 @@ function stRenderRN(){
   const t=RN_SEL,det=stEl('div','');det.style.cssText='margin-top:12px;text-align:center';
   let size=0;COMBO.forEach(v=>{if(v===t)size++});
   const ex=[];for(const k in S.learned){if(comboGroup(k)===t)ex.push(runeNorm(k))}
-  det.appendChild(stEl('p','','Group '+t+' · '+RUNES[t-1]+' Rune'+(t===40?' ★ the special rune':'')));det.firstChild.style.cssText='font-weight:800;font-size:16px;margin:4px 0';
+  det.appendChild(stEl('p','','Group '+t+' · '+RUNES[t-1]+' Gem'+(t===40?' ★ the special gem':'')));det.firstChild.style.cssText='font-weight:800;font-size:16px;margin:4px 0';
   det.appendChild(stEl('p','hint',cn[t]+' of '+size.toLocaleString()+' combo words learned'+(t===1?' · easiest':t===40?' · hardest':'')));
   if(ex.length){
     const wrap=stEl('div','');wrap.style.cssText='max-height:340px;overflow:auto;border:1px solid rgba(128,128,160,.35);border-radius:10px;margin-top:6px;text-align:left';
