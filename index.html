@@ -58,6 +58,7 @@ button.pri{background:var(--acc);border-color:#b8650a;color:#1d1d1f;font-weight:
 .sheet input{flex:1;min-width:0;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
 .row2{display:flex;gap:8px;justify-content:center}
 #fillT{background:#f28c1b;color:#1d1d1f;border:2px solid #b8650a;border-radius:999px;padding:7px 16px;font-size:14px;font-weight:700}
+#progbtn{background:rgba(255,255,255,.12);color:#fff;border:2px solid rgba(255,255,255,.35);border-radius:999px;padding:7px 16px;font-size:14px}
 #invbtn{background:rgba(255,255,255,.12);color:#fff;border:2px solid rgba(255,255,255,.35);border-radius:999px;padding:7px 16px;font-size:14px}
 #storebtn{background:rgba(255,255,255,.12);color:#fff;border:2px solid rgba(255,255,255,.35);border-radius:999px;padding:7px 16px;font-size:14px}
 .sheet h3{margin:10px 0 4px;font-size:15px}.sc{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 10px;margin-bottom:6px}.sc .lvt{flex:1;min-width:0}.sc button{flex:none;padding:8px 12px}.wgrid{display:flex;flex-wrap:wrap;gap:8px}.wbtn{padding:2px;border-radius:12px;line-height:0;position:relative}.wbtn.lk{opacity:.45}.wbtn.x::after{content:'';position:absolute;left:8%;right:8%;top:50%;height:3px;border-radius:2px;background:var(--fg);transform:rotate(-38deg)}.wbtn .lbl.got{color:#1f9d55}.wbtn .lbl{position:absolute;left:0;right:0;bottom:2px;font:700 10px/1 system-ui,sans-serif;color:var(--fg);text-align:center;background:rgba(255,255,255,.7);border-radius:6px;margin:0 3px}.wbtn.sel{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}.stcv{width:56px;height:56px}#stprev .stcv{width:110px;height:110px}
@@ -149,6 +150,7 @@ body.noipa.ipagap .opts button small.ip.na{display:block!important}
     <div class="row2"><button id="edit" class="hidden">✎ My words</button><button id="lvbtn">★ Levels</button><button id="lvverse">📖 Verses</button></div>
     <button id="mpbtn" class="hidden">👥 Multiplayer</button>
     <div class="row2"><button id="storebtn">🏅 Accolades</button><button id="invbtn">🎒 Inventory</button></div>
+    <button id="progbtn">💾 Copy / load progress</button>
     <p id="sync">…</p>
     <p id="audst"></p>
   </div>
@@ -182,6 +184,15 @@ body.noipa.ipagap .opts button small.ip.na{display:block!important}
   <div class="row"><button id="invdone" class="pri" style="margin-left:auto">Close</button></div>
 </div>
 
+<div id="prog" class="sheet hidden">
+  <h2>💾 Copy or load your progress</h2>
+  <p class="hint">This site and the claude.ai version each keep their own saves. Tap “Copy my progress”, open the game on the other site or phone, paste it in here and tap “Load pasted progress”. Nothing is lost or doubled.</p>
+  <textarea id="bkbox" spellcheck="false" placeholder="Your progress code appears here, or paste one here" style="flex:none;height:70px;min-height:70px;font-size:12px"></textarea>
+  <div class="row"><button id="bkcopy">Copy my progress</button><button id="bkload" class="pri">Load pasted progress</button></div>
+  <p class="hint" id="bkmsg"></p>
+  <div class="row"><button id="progdone" class="pri" style="margin-left:auto">Close</button></div>
+</div>
+
 <div id="store" class="sheet hidden">
   <h2>🏅 Accolades · <span id="stpts"></span></h2>
   <div class="row" id="sttabs"><button class="stab sel" data-p="1">Words</button><button class="stab" data-p="2">🏆 Wins</button><button class="stab" data-p="3">🔁 Reviews</button><button class="stab" data-p="4">📖 Verses</button><button class="stab" data-p="5">💎 Gems</button></div>
@@ -190,11 +201,7 @@ body.noipa.ipagap .opts button small.ip.na{display:block!important}
   <p class="hint">Finish a level 100% and every new word in it counts as learned. Replaying a level never adds to your count. A new color unlocks at 200, 400, 600 and 800 words, then Shiny Diamond at 1,000, and you earn a hat halfway to each color (100, 300, 500, 700 and 900). At 1,000 you can prestige for a new shape, and the colors start over.</p>
   <div id="stshop"></div>
   <div id="stwar"></div>
-  <h3>Move your progress</h3>
-  <p class="hint">This site and the claude.ai version each keep their own saves. Tap “Copy my progress”, open the game on the other site or phone, paste it in here and tap “Load pasted progress”. Nothing is lost or doubled.</p>
-  <textarea id="bkbox" spellcheck="false" placeholder="Your progress code appears here, or paste one here" style="flex:none;height:70px;min-height:70px;font-size:12px"></textarea>
-  <div class="row"><button id="bkcopy">Copy my progress</button><button id="bkload" class="pri">Load pasted progress</button></div>
-  <p class="hint" id="bkmsg"></p>
+
   </div>
   <div id="stp2" class="hidden"><div id="stmp"></div></div>
   <div id="stp3" class="hidden"><div id="strv"></div></div>
@@ -541,7 +548,7 @@ function kmSet(on){
 })();
 /* top-right close button on every page (sheet) */
 (function(){
-  const map={editor:['done'],store:['stdone'],inv:['invdone'],rpt:['rptdone'],levels:['lvdone'],verses:['vclose'],vread:['vrback'],mp:['mpBack','mpPickBack','mpLeave']};
+  const map={prog:['progdone'],editor:['done'],store:['stdone'],inv:['invdone'],rpt:['rptdone'],levels:['lvdone'],verses:['vclose'],vread:['vrback'],mp:['mpBack','mpPickBack','mpLeave']};
   for(const id in map){const sh=document.getElementById(id);if(!sh)continue;
     const b=document.createElement('button');b.className='xtop';b.textContent='✕';b.setAttribute('aria-label','Close');
     b.onclick=e=>{e.stopPropagation();for(const x of map[id]){const t=document.getElementById(x);if(t&&t.offsetParent!==null){t.click();return}}};
@@ -1728,7 +1735,7 @@ function draw(){
 }
 
 // ---- store: words learned, color unlocks, prestige ----
-var SHAPES=['square','circle','diamond','star','hexagon','triangle','heart','octagon','cross','pentagon','squircle'],SHAPE_NAMES={square:'Square',circle:'Circle',diamond:'Diamond',star:'Star',hexagon:'Hexagon',triangle:'Triangle',heart:'Heart',octagon:'Octagon',cross:'Cross',pentagon:'Pentagon',squircle:'Rounded square'};
+var SHAPES=['square','circle','diamond','star','hexagon','triangle','heart','octagon','cross','pentagon','squircle'],SHAPE_NAMES={square:'Square',circle:'Circle',diamond:'Diamond',star:'Star',hexagon:'Hexagon',triangle:'Triangle',heart:'Heart',octagon:'Gear',cross:'Shuriken',pentagon:'Shield',squircle:'Supernova'};
 var BASECOL={id:'orange',name:'Classic Orange',c:'#f28c1b'};
 var MAXP=10,NCOL=5;
 function hslHex(h,s,l){s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));return '#'+[f(0),f(8),f(4)].map(x=>Math.round(x*255).toString(16).padStart(2,'0')).join('')}
@@ -1879,7 +1886,11 @@ function creditLevels(){let n=0,ch=false;for(const l of LV){if(l&&!l.credited&&(
 function stLabel(){const b=$('storebtn');if(b)b.textContent='🏅 Accolades';const w=$('wc');if(w)w.textContent='📚 '+learnedN()}
 function blockPath(c,s,shape){
   const h=s/2;c.beginPath();
-  if(shape==='circle'){c.arc(0,0,h*1.04,0,7)}
+  if(shape==='octagon'){const n=10,R=h*1.42,r=h*1.08,w=Math.PI/n;for(let i=0;i<n;i++){const a=i*2*Math.PI/n-Math.PI/2;[[a-w*.95,r],[a-w*.55,R],[a+w*.55,R],[a+w*.95,r]].forEach((q,j)=>{const x=Math.cos(q[0])*q[1],y=Math.sin(q[0])*q[1];(i||j)?c.lineTo(x,y):c.moveTo(x,y)})}c.closePath()}
+  else if(shape==='cross'){const R=h*1.68,q=h*.62;c.moveTo(0,-R);c.quadraticCurveTo(q,-q,R,0);c.quadraticCurveTo(q,q,0,R);c.quadraticCurveTo(-q,q,-R,0);c.quadraticCurveTo(-q,-q,0,-R);c.closePath()}
+  else if(shape==='pentagon'){c.moveTo(-h*1.1,-h);c.lineTo(-h*.35,-h);c.lineTo(0,-h*1.32);c.lineTo(h*.35,-h);c.lineTo(h*1.1,-h);c.lineTo(h*1.1,h*.15);c.bezierCurveTo(h*1.1,h*.85,h*.55,h*1.2,0,h*1.5);c.bezierCurveTo(-h*.55,h*1.2,-h*1.1,h*.85,-h*1.1,h*.15);c.closePath()}
+  else if(shape==='squircle'){const n=14,R=h*1.8,r=h*1.12;for(let i=0;i<n*2;i++){const a=-Math.PI/2+i*Math.PI/n,q=i%2?r:R,x=Math.cos(a)*q,y=Math.sin(a)*q;i?c.lineTo(x,y):c.moveTo(x,y)}c.closePath()}
+  else if(shape==='circle'){c.arc(0,0,h*1.04,0,7)}
   else if(shape==='diamond'){const r=h*1.38;c.moveTo(0,-r);c.lineTo(r,0);c.lineTo(0,r);c.lineTo(-r,0);c.closePath()}
   else if(shape==='hexagon'||shape==='pentagon'||shape==='octagon'){const n=shape==='hexagon'?6:shape==='pentagon'?5:8,R=h*(n===6?1.2:n===5?1.28:1.08),r0=n===8?Math.PI/8:-Math.PI/2;for(let i=0;i<n;i++){const a=r0+i*2*Math.PI/n,x=Math.cos(a)*R,y=Math.sin(a)*R+(n===5?h*.08:0);i?c.lineTo(x,y):c.moveTo(x,y)}c.closePath()}
   else if(shape==='triangle'){c.moveTo(0,-h*1.68);c.lineTo(h*1.5,h*.95);c.lineTo(-h*1.5,h*.95);c.closePath()}
@@ -2312,9 +2323,11 @@ function drawBlock(c,s,shape,col,t,dead,gear){
   else if(col.stops){const g=c.createLinearGradient(-h,-h,h,h);col.stops.forEach((q,i,a)=>g.addColorStop(i/(a.length-1),q));c.fillStyle=g}
   else if(col.shine){const g=c.createLinearGradient(-h,-h,h,h);g.addColorStop(0,col.hi);g.addColorStop(.5,col.c);g.addColorStop(1,col.lo);c.fillStyle=g}
   else c.fillStyle=col.c;
-  c.fill();
+  if(shape==='squircle'&&!dead){c.shadowColor='rgba(255,215,90,.95)';c.shadowBlur=16*k}
+  c.fill();c.shadowBlur=0;
   if(col.shine&&!dead){c.save();c.clip();c.rotate(.6);const off=((t||0)*s*1.6%(s*3))-s*1.5;c.fillStyle='rgba(255,255,255,.5)';c.fillRect(off,-s*2,s*.26,s*4);c.fillRect(off+s*.36,-s*2,s*.08,s*4);c.restore()}
   c.strokeStyle='#1d1d1f';c.lineWidth=3*k;c.lineJoin='round';c.stroke();
+  if(shape==='squircle'&&!dead){c.save();c.strokeStyle='rgba(255,255,255,.65)';c.lineWidth=2*k;c.setLineDash([3*k,3*k]);c.beginPath();c.arc(0,0,h*1.04,0,7);c.stroke();c.restore()}
   if(gear)try{gearBody(c,s,shape,gear,k,h)}catch(e){}
   c.fillStyle='#1d1d1f';c.fillRect(2*k,-9*k,6*k,7*k);c.fillRect(-10*k,-9*k,6*k,7*k);
   c.lineWidth=2*k;c.beginPath();c.arc(-1*k,3*k,7*k,.2*Math.PI,.8*Math.PI);c.stroke();
@@ -2665,7 +2678,7 @@ document.querySelectorAll('#invtabs button').forEach(b=>b.onclick=()=>{INV.tab=+
   cv.addEventListener('pointerdown',e=>{INV.drag=true;INV.lx=e.clientX;INV.hold=performance.now()+2500;try{cv.setPointerCapture(e.pointerId)}catch(_){}});
   cv.addEventListener('pointermove',e=>{if(!INV.drag)return;INV.ang+=(e.clientX-INV.lx)*.02;INV.lx=e.clientX;INV.hold=performance.now()+2500});
   const up=()=>{INV.drag=false};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up)})();
-$('invbtn').onclick=invOpen;
+$('invbtn').onclick=invOpen;$('progbtn').onclick=()=>$('prog').classList.remove('hidden');$('progdone').onclick=()=>$('prog').classList.add('hidden');
 var RPT0=null;
 function rptSnap(){RPT0={t:Date.now(),w:learnedN(),r:S.reviewed|0,g:COMBO?runeCounts().slice():null,f:GEM_WORDS.filter(gwUnlocked).map(x=>x.id),vm:S.vmem|0}}
 function rptTd(t,st){const td=document.createElement('td');td.textContent=t;td.style.cssText='padding:6px 8px;border-bottom:1px solid #d8d2c0;'+(st||'');return td}
