@@ -80,7 +80,7 @@ body.km,body.km *{font-family:'Noto Sans Khmer','Khmer OS','Leelawadee UI',syste
 #login{position:absolute;top:calc(20px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));z-index:3;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:14px;padding:5px 11px;font-size:12px;font-weight:700}
 #mpbtn{background:rgba(255,255,255,.12);color:#fff;border:2px solid rgba(255,255,255,.35);border-radius:999px;padding:7px 16px;font-size:14px}
 .mpd{padding:7px 14px;border-radius:999px}.mpd.sel{background:var(--acc);border-color:#b8650a;color:#1d1d1f;font-weight:800}
-#sttabs{flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:2px 2px 6px}#sttabs .stab{padding:8px 4px;text-align:center}#invtabs{display:grid;grid-template-columns:1fr 1fr;gap:6px}#invtabs .stab{padding:8px 4px}
+#sttabs{flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:2px 2px 6px}#sttabs .stab{padding:8px 4px;text-align:center}#invtabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}#invtabs .stab{padding:8px 4px}
 .itile{display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:6px;min-width:72px;color:var(--fg)}.itile small{font-size:11px}.itile.sel{border-color:var(--acc)}.pip{width:8px;height:8px;border-radius:50%;border:1.5px solid #8a90b0;margin:1px;display:inline-block;color:#fff}.pip.f{background:currentColor;border-color:currentColor}
 #sttabs::-webkit-scrollbar{display:none}
 @keyframes stIn{from{opacity:0;transform:translateX(var(--sd,30px))}to{opacity:1;transform:none}}.stin{animation:stIn .22s ease-out}
@@ -167,12 +167,17 @@ body.noipa.ipagap .opts button small.ip.na{display:block!important}
   <p class="hint">Recorded audio: kheng.info clips and Bible words cut from the Khmer Audio Bible (℗ 2024 Davar Partners International; Khmer Standard Version © 2005 United Bible Societies, Bible Society in Cambodia; free to share, not for sale). Pronunciations: Google Khmer Lexicon (seanghay) in G2K notation. All via PeakSlab.</p>
 </div>
 
+<div id="rpt" class="sheet hidden" style="background:#d9d3c0">
+  <div id="rptbody" style="max-width:520px;width:100%;margin:0 auto"></div>
+  <div class="row" style="max-width:520px;width:100%;margin:0 auto"><button id="rptagain" class="pri hidden">▶ Play again</button><button id="rptdone" style="margin-left:auto">Close</button></div>
+</div>
+
 <div id="inv" class="sheet hidden">
   <h2>🎒 Inventory</h2>
   <canvas id="invcv" width="340" height="250" style="width:100%;max-width:360px;margin:0 auto;border-radius:14px;touch-action:none;display:block"></canvas>
   <p class="hint" style="text-align:center;margin:0">Drag to spin</p>
-  <div class="row" id="invtabs"><button class="stab sel" data-t="1">🎒 Equipped</button><button class="stab" data-t="2">💎 Gems</button></div>
-  <div id="invp1"></div><div id="invp2" class="hidden"></div>
+  <div class="row" id="invtabs"><button class="stab sel" data-t="1">🎒 Equipped</button><button class="stab" data-t="2">💎 Gems</button><button class="stab" data-t="3">📜 Gem words</button></div>
+  <div id="invp1"></div><div id="invp2" class="hidden"></div><div id="invp3" class="hidden"></div>
   <p class="hint" id="invmsg" style="text-align:center"></p>
   <div class="row"><button id="invdone" class="pri" style="margin-left:auto">Close</button></div>
 </div>
@@ -536,7 +541,7 @@ function kmSet(on){
 })();
 /* top-right close button on every page (sheet) */
 (function(){
-  const map={editor:['done'],store:['stdone'],inv:['invdone'],levels:['lvdone'],verses:['vclose'],vread:['vrback'],mp:['mpBack','mpPickBack','mpLeave']};
+  const map={editor:['done'],store:['stdone'],inv:['invdone'],rpt:['rptdone'],levels:['lvdone'],verses:['vclose'],vread:['vrback'],mp:['mpBack','mpPickBack','mpLeave']};
   for(const id in map){const sh=document.getElementById(id);if(!sh)continue;
     const b=document.createElement('button');b.className='xtop';b.textContent='✕';b.setAttribute('aria-label','Close');
     b.onclick=e=>{e.stopPropagation();for(const x of map[id]){const t=document.getElementById(x);if(t&&t.offsetParent!==null){t.click();return}}};
@@ -1381,7 +1386,7 @@ function lifeSave(kind,p,os){
 }
 function begin(){
   VS.trail=[];VS.pq=-1;run=RACE.on?(VS.on?RACE.items.slice():seededShuffle(RACE.items,RACE.seed)):VS.on?VS.items.slice():shuffle(parse().filter(x=>x.en&&x.km));v=SPEED[RACE.on?RACE.diff:diff];LAY.seed=layoutSeed();TH=THEMES[hashStr('th'+LAY.seed)%THEMES.length];obs=plan(run.length);cam=camT=0;petD=-60;petY=0;
-  pickedQ=-1;d=0;y=0;air=false;fell=false;rot=0;jumpReq=0;coy=0;parts=[];abReset();try{abStart()}catch(e){}flash=0;shake=0;att++;tPlay=0;fail=null;pAcc=0;mode='play';
+  pickedQ=-1;d=0;y=0;air=false;fell=false;rot=0;jumpReq=0;coy=0;parts=[];abReset();try{abStart()}catch(e){}flash=0;shake=0;att++;if(att===1)try{rptSnap()}catch(e){}tPlay=0;fail=null;pAcc=0;mode='play';
   $('msg').textContent='';$('msg').className='msg';$('pausePanel').classList.add('hidden');
   setQ(0);last=performance.now();const g=++loopGen;requestAnimationFrame(t=>loop(t,g));
   if(RACE.on)raceTick(true);
@@ -1420,7 +1425,7 @@ function win(){
   mode='dead';fail='';
   const lvl=LV.find(x=>x.id===curLv);if(lvl){lvl.done=(lvl.done||0)+1;lvl.best=lvl.best?Math.min(lvl.best,att):att;lvl.prog=100;lvWrite()}$('q').textContent='🎉 Level complete!';$('opts').innerHTML='';
   const rev=reviewWords(run),earn=learnWords(run);
-  msgBtn('All '+run.length+' words in '+att+' attempt'+(att>1?'s':'')+'! '+(earn?'+'+earn+' new word'+(earn>1?'s':'')+' learned ⭐':'No new words this time.')+(rev?' '+rev+' word'+(rev>1?'s':'')+' reviewed 🔁':'')+runeMsg(),'Play again',()=>{att=0;begin()});draw();
+  msgBtn('All '+run.length+' words in '+att+' attempt'+(att>1?'s':'')+'! '+(earn?'+'+earn+' new word'+(earn>1?'s':'')+' learned ⭐':'No new words this time.')+(rev?' '+rev+' word'+(rev>1?'s':'')+' reviewed 🔁':'')+runeMsg(),'Play again',()=>{att=0;begin()});try{rptShow('Level',(lvl&&lvl.name)||'Custom words',()=>{att=0;begin()})}catch(e){}draw();
 }
 function floorAt(x,os,yy){let f=-Infinity;for(const o of os)for(const p of o.sg)if(x>=p.a-10&&x<=p.b+10&&(!p.sky||yy===undefined||yy>=p.h-26)&&p.h>f)f=p.h;return f}
 var jPK=110,jL=330;
@@ -2096,6 +2101,7 @@ function vWin(){
   let first=true;{const vv=VS.id&&VL.find(x=>x.id===VS.id);if(vv){first=vFirst(VS.ref+'|'+VS.nwords,vv.done|0);vv.prog=100;vv.done=(vv.done|0)+1;vSaveAll()}else first=vFirst(VS.ref+'|'+VS.nwords,0)}
   const before=S.vmem|0;S.vmem=before+(first?VS.nwords:0);const cr=vCredit();const got=AURAS.filter(a=>a.thr>before&&a.thr<=S.vmem);saveStore();
   msgBtn('Verse complete! '+(first?VS.nwords+' new words memorized, ':'Already memorized, ')+cr.nw+' new + '+cr.rv+' reviewed words, '+att+' attempt'+(att>1?'s':'')+'. '+(got.length?'✨ New aura: '+got[got.length-1].name+'!':'')+' ('+(S.vmem|0).toLocaleString()+' total)','Play again',()=>{att=0;begin()});
+  try{rptShow('Verse',VS.ref,()=>{att=0;begin()})}catch(e){}
   draw();
 }
 function vSetQ(i){
@@ -2450,17 +2456,29 @@ $('bkload').onclick=()=>{
 $('storebtn').onclick=()=>{$('store').classList.remove('hidden');stRender()};
 $('stdone').onclick=()=>{$('store').classList.add('hidden')};
 /* ===== inventory, sockets, gem words ===== */
+const GW_SRC=[{k:'words',f:()=>learnedN(),lab:n=>'Learn '+n.toLocaleString()+' words'},{k:'rev',f:()=>S.reviewed|0,lab:n=>'Review '+n.toLocaleString()+' words'},{k:'mp',f:()=>S.mpWins|0,lab:n=>'Win '+n.toLocaleString()+' multiplayer match'+(n>1?'es':'')},{k:'vs',f:()=>S.vmem|0,lab:n=>'Memorize '+n.toLocaleString()+' Bible words'}];
+const GW_THR=[[50,300,1000,3000],[100,1000,10000,50000],[1,5,15,40],[30,150,600,2500]];
+const GW_STR=['Good','Solid','Strong','Very strong'];
 const GEM_WORDS=[
- {id:'dawn',name:'Second Dawn',seq:['Ember','Cinder','Phoenix'],ab:'life',desc:'Start every race with an Extra life.'},
- {id:'stride',name:'Long Stride',seq:['Gale','Reed','Lightning'],ab:'big',desc:'Start every race with a Big jump.'},
- {id:'lake',name:'Mirror Lake',seq:['Dewdrop','Tide','Moonstone','Frost'],ab:'multi',desc:'Start every race with Multi-choice.'},
- {id:'storm',name:'Storm Crown',seq:['Thorn','Tempest','Lightning','Eclipse','Nova'],fx:'lightning',desc:'A crackling lightning trail.'},
- {id:'words',name:'Crown of Words',seq:['Gold','Diamond','Celestial','Eternal','Angkor Crown'],fx:'gold',desc:'A golden glow and sparkling trail.'},
- {id:'camp',name:'Campfire',seq:['Twig','Ember','Ash'],fx:'ember',desc:'Drifting ember sparks.'},
- {id:'frost',name:'Frostbite',seq:['Frost','Silver'],fx:'frost',desc:'Icy sparkles behind you.'},
- {id:'prism',name:'Prism',seq:['Ruby','Amber','Emerald','Diamond','Aurora'],fx:'rainbow',desc:'A rainbow trail.'}
+ {id:'frost',name:'Frostbite',seq:['Frost','Silver'],fx:['frost'],desc:'Icy sparkles behind you.'},
+ {id:'camp',name:'Campfire',seq:['Twig','Ember','Ash'],fx:['ember'],desc:'Drifting ember sparks.'},
+ {id:'meadow',name:'Meadow',seq:['Moss','Willow'],fx:['leaf'],desc:'Green leaves drift behind you.'},
+ {id:'dew',name:'Morning Dew',seq:['Dewdrop','Tide','Coral'],fx:['bubble'],desc:'Bubbles rise behind you.'},
+ {id:'dawn',name:'Second Dawn',seq:['Ember','Cinder','Phoenix'],ab:['life'],desc:'Start every race with an Extra life.'},
+ {id:'stride',name:'Long Stride',seq:['Gale','Reed','Lightning'],ab:['big'],desc:'Start every race with a Big jump.'},
+ {id:'lake',name:'Mirror Lake',seq:['Dewdrop','Tide','Moonstone','Frost'],ab:['multi'],desc:'Start every race with Multi-choice.'},
+ {id:'storm',name:'Storm Crown',seq:['Thorn','Tempest','Lightning','Eclipse','Nova'],fx:['lightning'],ab:['big'],desc:'Lightning trail and a Big jump to start races.'},
+ {id:'starfall',name:'Starfall',seq:['Moonstone','Starlight'],fx:['star'],ab:['multi'],desc:'Twinkling stars and Multi-choice to start races.'},
+ {id:'ironheart',name:'Ironheart',seq:['Flint','Iron','Copper','Bronze'],ab:['life','big'],desc:'Start races with an Extra life and a Big jump.'},
+ {id:'laurel',name:'Victory Laurel',seq:['Gold','Emerald','Jade'],fx:['gold'],ab:['life','multi'],desc:'Golden trail, Extra life and Multi-choice to start races.'},
+ {id:'prism',name:'Prism',seq:['Ruby','Amber','Emerald','Diamond','Aurora'],fx:['rainbow'],ab:['big','multi'],desc:'Rainbow trail, Big jump and Multi-choice to start races.'},
+ {id:'void',name:'Void Walker',seq:['Obsidian','Eclipse','Nova','Eternal'],fx:['frost'],ab:['life','big','multi'],desc:'All three starting abilities, with a frozen trail.'},
+ {id:'crown',name:'Crown of Words',seq:['Gold','Diamond','Celestial','Eternal','Angkor Crown'],fx:['gold'],ab:['life','big','multi'],desc:'Golden aura and all three starting abilities.'},
+ {id:'oath',name:"Dragon's Oath",seq:['Dragonscale','Phoenix','Ruby','Gold','Angkor Crown'],fx:['ember'],ab:['life','big','multi'],desc:'Ember trail and all three starting abilities.'},
+ {id:'eternal',name:'Eternal Light',seq:['Celestial','Aurora','Starlight','Nova','Eternal'],fx:['rainbow'],ab:['life','big','multi'],desc:'Rainbow trail and all three starting abilities.'}
 ];
-GEM_WORDS.forEach(w=>{w.t=w.seq.map(n=>RUNES.indexOf(n)+1)});
+GEM_WORDS.forEach((w,i)=>{w.t=w.seq.map(n=>RUNES.indexOf(n)+1);w.tier=i+1;w.src=GW_SRC[i%4];w.thr=GW_THR[i%4][Math.floor(i/4)];w.str=GW_STR[Math.floor(i/4)]});
+function gwUnlocked(w){return w.src.f()>=w.thr}
 var INV={tab:1,sel:'',ins:'',ang:.6,hold:0,t:0,raf:0,msg:'',drag:false,lx:0};
 const SLOTN={back:'Back',hair:'Hair',face:'Face',top:'Top',neck:'Neck',shoes:'Shoes'};
 function sockN(kind,id){
@@ -2474,7 +2492,7 @@ function gemUsed(){const u=new Array(41).fill(0);for(const k in (S.sock||{}))for
 function gemAvail(){const c=runeCounts(),u=gemUsed();return c.map((x,i)=>Math.max(0,x-u[i]))}
 function gemWordOf(key){
   const n=sockN(key[0],key.slice(2)),a=(S.sock||{})[key];if(!a||a.length!==n||!n)return null;
-  return GEM_WORDS.find(w=>w.t.length===a.length&&w.t.every((x,i)=>x===a[i]))||null;
+  const w=GEM_WORDS.find(w=>w.t.length===a.length&&w.t.every((x,i)=>x===a[i]));return w&&gwUnlocked(w)?w:null;
 }
 function invItems(){
   const L=[];
@@ -2484,7 +2502,7 @@ function invItems(){
   const au=S.eqA&&auraById(S.eqA);if(au)L.push({key:'a:'+au.id,kind:'a',id:au.id,name:au.name,slot:'Aura'});
   return L;
 }
-function gwActive(){const ab=[],fx=[];for(const it of invItems()){const w=gemWordOf(it.key);if(!w)continue;if(w.ab&&ab.indexOf(w.ab)<0)ab.push(w.ab);if(w.fx&&fx.indexOf(w.fx)<0)fx.push(w.fx)}return{ab,fx}}
+function gwActive(){const ab=[],fx=[];for(const it of invItems()){const w=gemWordOf(it.key);if(!w)continue;for(const a of (w.ab||[]))if(ab.indexOf(a)<0)ab.push(a);for(const f of (w.fx||[]))if(fx.indexOf(f)<0)fx.push(f)}return{ab,fx}}
 var GWFX=[],GW_T=0;
 function gwRefresh(){try{GWFX=gwActive().fx}catch(e){GWFX=[]}}
 function abStart(){
@@ -2500,13 +2518,16 @@ function gwTick(dt){
     else if(f==='gold')parts.push({k:1,x,y:yy,vx:-30-Math.random()*50,vy:30+Math.random()*60,l:.55,m:.55,col:r<.5?'255,210,63':'255,245,170'});
     else if(f==='ember')parts.push({k:1,x,y:yy-6,vx:-20-Math.random()*40,vy:150+Math.random()*90,l:.6,m:.6,col:r<.5?'255,120,30':'255,190,60'});
     else if(f==='frost')parts.push({k:1,x,y:yy,vx:-20-Math.random()*40,vy:-20+Math.random()*50,l:.6,m:.6,col:r<.5?'180,230,255':'255,255,255'});
+    else if(f==='leaf')parts.push({k:1,x,y:yy+8,vx:-30-Math.random()*40,vy:60+Math.random()*50,l:.7,m:.7,col:r<.5?'90,200,90':'160,220,100'});
+    else if(f==='bubble')parts.push({k:1,x,y:yy,vx:-20-Math.random()*30,vy:330+Math.random()*60,l:.55,m:.55,col:'190,230,255'});
+    else if(f==='star')parts.push({k:1,x,y:yy+(Math.random()-.5)*30,vx:-50-Math.random()*60,vy:260+(Math.random()-.5)*120,l:.45,m:.45,col:r<.5?'255,250,190':'255,255,255'});
     else if(f==='rainbow'){const h=(performance.now()/6)%360,q=hsl2rgb(h);parts.push({k:1,x,y:yy,vx:-40-Math.random()*60,vy:(Math.random()-.5)*80,l:.55,m:.55,col:q})}
   }
 }
 function hsl2rgb(h){const f=n=>{const k=(n+h/30)%12;return Math.round(255*(.5-.5*Math.max(-1,Math.min(k-3,9-k,1))))};return f(0)+','+f(8)+','+f(4)}
 function gwGlow(c,x,yy,tm){
   if(!GWFX.length)return;
-  const col={lightning:'200,230,255',gold:'255,210,63',ember:'255,140,40',frost:'170,225,255',rainbow:hsl2rgb((tm*90)%360)};
+  const col={lightning:'200,230,255',gold:'255,210,63',ember:'255,140,40',frost:'170,225,255',leaf:'110,210,110',bubble:'170,220,255',star:'255,245,170',rainbow:hsl2rgb((tm*90)%360)};
   const f=GWFX[0],g=c.createRadialGradient(x,yy,4,x,yy,52+Math.sin(tm*4)*4);g.addColorStop(0,'rgba('+col[f]+',.45)');g.addColorStop(1,'rgba('+col[f]+',0)');
   c.fillStyle=g;c.beginPath();c.arc(x,yy,60,0,7);c.fill();
 }
@@ -2543,9 +2564,8 @@ function invRenderEq(){
     det.appendChild(stEl('p','hint',n+' socket'+(n===1?'':'s')+' · '+a.length+' filled'));
     det.appendChild(invSockRow(it,n));
     const w=gemWordOf(it.key);
-    if(w&&S.gw&&S.gw[w.id]){const p=stEl('p','','✨ '+w.name+' — '+w.desc);p.style.cssText='font-weight:700;margin:8px 0';det.appendChild(p)}
+    if(w&&S.gw&&S.gw[w.id]){const p=stEl('p','','✨ '+w.name);p.style.cssText='font-weight:700;margin:8px 0';det.appendChild(p)}
     if(a.length<n){const bt=stEl('button','pri','💎 Insert gems');bt.onclick=()=>{INV.ins=it.key;INV.tab=2;invRender()};det.appendChild(bt)}
-    else det.appendChild(stEl('p','hint','All sockets are full. Tap a gem to take it out.'));
     box.appendChild(det);
   }
 }
@@ -2572,9 +2592,9 @@ function invRenderGems(){
   }
   const av=gemAvail(),tot=runeCounts(),g=stEl('div','wgrid');let any=false;
   for(let t=1;t<=40;t++){
-    if(!tot[t])continue;any=true;
+    any=true;
     const b=stEl('button','wbtn'+(av[t]?'':' lk'));b.title=RUNES[t-1]+' Gem · group '+t+' · '+av[t]+' free of '+tot[t];b.setAttribute('aria-label',RUNES[t-1]+' Gem');
-    const cv=document.createElement('canvas');cv.width=cv.height=56;cv.className='stcv';const c=cv.getContext('2d');drawRune(c,t,28,28,25,true);
+    const cv=document.createElement('canvas');cv.width=cv.height=56;cv.className='stcv';const c=cv.getContext('2d');drawRune(c,t,28,28,25,!!tot[t]);
     c.fillStyle=av[t]?'#2e7d32':'#555';c.beginPath();c.arc(44,12,10,0,7);c.fill();c.fillStyle='#fff';c.font='bold 11px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(fmtK(av[t]),44,12);
     b.appendChild(cv);
     b.onclick=()=>{
@@ -2583,22 +2603,38 @@ function invRenderGems(){
       if(a.length>=n){invMsg('Every socket is full.');return}
       if(!av[t]){invMsg('You have no free '+RUNES[t-1]+' Gems.');return}
       a.push(t);S.gw=S.gw||{};invMsg('');
-      const w=gemWordOf(it.key);if(w&&!S.gw[w.id]){S.gw[w.id]=1;invMsg('✨ Gem word awakened: '+w.name+'! '+w.desc)}
+      const w=gemWordOf(it.key);if(w&&!S.gw[w.id]){S.gw[w.id]=1;invMsg('✨ Gem word awakened: '+w.name+'!')}
       saveStore();gwRefresh();invRender();
     };
     g.appendChild(b);
   }
   if(!any)box.appendChild(stEl('p','hint','Learn combo words to earn gems.'));
   box.appendChild(g);
-  const found=GEM_WORDS.filter(w=>S.gw&&S.gw[w.id]);
-  box.appendChild(stEl('h3','','Gem words found: '+found.length));
-  if(found.length){for(const w of found){const p=stEl('p','hint','✨ '+w.name+' — '+w.desc);p.style.margin='2px 0';box.appendChild(p)}}
-  else box.appendChild(stEl('p','hint','Combine gems in the right order in an item with the right number of sockets. Nothing tells you how.'));
+}
+function invRenderFm(){
+  const box=$('invp3');box.textContent='';
+  const un=GEM_WORDS.filter(gwUnlocked).length;
+  const h=stEl('p','','📜 '+un+' of '+GEM_WORDS.length+' formulas learned');h.style.cssText='text-align:center;font-weight:800;font-size:17px;margin:6px 0';box.appendChild(h);
+  for(const w of GEM_WORDS){
+    const ok=gwUnlocked(w),card=stEl('div','');card.style.cssText='background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px'+(ok?'':';opacity:.8');
+    const top=stEl('div','');top.style.cssText='display:flex;justify-content:space-between;align-items:baseline;gap:8px';
+    top.appendChild(stEl('b','',(ok?'':'🔒 ')+(ok?w.name:'Formula '+w.tier)));top.appendChild(stEl('small','',w.str+' · '+w.t.length+' sockets'));card.appendChild(top);
+    if(ok){
+      card.appendChild(stEl('div','hint',w.desc));
+      const row=stEl('div','');row.style.cssText='display:flex;gap:6px;flex-wrap:wrap;margin-top:6px';
+      for(const t of w.t){const c=stEl('div','');c.style.cssText='display:flex;flex-direction:column;align-items:center;font-size:10px;width:54px';const cv=document.createElement('canvas');cv.width=cv.height=44;drawRune(cv.getContext('2d'),t,22,22,20,true);c.appendChild(cv);c.appendChild(stEl('span','',RUNES[t-1]));row.appendChild(c)}
+      card.appendChild(row);
+    }else{
+      const v=w.src.f(),p=stEl('div','hint',w.src.lab(w.thr)+' · '+Math.min(v,w.thr).toLocaleString()+' / '+w.thr.toLocaleString());card.appendChild(p);
+      const bar=stEl('div','');bar.style.cssText='height:6px;border-radius:4px;background:rgba(128,128,160,.3);margin-top:4px;overflow:hidden';const f=stEl('div','');f.style.cssText='height:100%;background:var(--acc);width:'+Math.round(Math.min(1,v/w.thr)*100)+'%';bar.appendChild(f);card.appendChild(bar);
+    }
+    box.appendChild(card);
+  }
 }
 function invRender(){
   document.querySelectorAll('#invtabs button').forEach(b=>b.classList.toggle('sel',+b.dataset.t===INV.tab));
-  $('invp1').classList.toggle('hidden',INV.tab!==1);$('invp2').classList.toggle('hidden',INV.tab!==2);
-  if(INV.tab===1)invRenderEq();else invRenderGems();
+  $('invp1').classList.toggle('hidden',INV.tab!==1);$('invp2').classList.toggle('hidden',INV.tab!==2);$('invp3').classList.toggle('hidden',INV.tab!==3);
+  if(INV.tab===1)invRenderEq();else if(INV.tab===2)invRenderGems();else invRenderFm();
   $('invmsg').textContent=INV.msg;
 }
 var invSpr=null,invDk=null;
@@ -2630,6 +2666,39 @@ document.querySelectorAll('#invtabs button').forEach(b=>b.onclick=()=>{INV.tab=+
   cv.addEventListener('pointermove',e=>{if(!INV.drag)return;INV.ang+=(e.clientX-INV.lx)*.02;INV.lx=e.clientX;INV.hold=performance.now()+2500});
   const up=()=>{INV.drag=false};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up)})();
 $('invbtn').onclick=invOpen;
+var RPT0=null;
+function rptSnap(){RPT0={t:Date.now(),w:learnedN(),r:S.reviewed|0,g:COMBO?runeCounts().slice():null,f:GEM_WORDS.filter(gwUnlocked).map(x=>x.id),vm:S.vmem|0}}
+function rptTd(t,st){const td=document.createElement('td');td.textContent=t;td.style.cssText='padding:6px 8px;border-bottom:1px solid #d8d2c0;'+(st||'');return td}
+function rptTable(cols){const tb=document.createElement('table');tb.style.cssText='width:100%;border-collapse:collapse;font-size:14px;margin:0 0 4px';if(cols){const tr=document.createElement('tr');cols.forEach((c,i)=>{const th=document.createElement('th');th.textContent=c;th.style.cssText='background:#e6dfc9;color:#3a3220;font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:5px 8px;text-align:'+(i?'right':'left');tr.appendChild(th)});tb.appendChild(tr)}return tb}
+function rptHead(t){const h=document.createElement('div');h.textContent=t;h.style.cssText='font-weight:800;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#7a6a3a;margin:14px 0 4px;border-bottom:2px solid #7a6a3a;padding-bottom:2px';return h}
+function rptShow(kind,title,again){
+  const b=RPT0;if(!b)return;const el=$('rptbody');el.textContent='';
+  const secs=Math.max(0,Math.round((Date.now()-b.t)/1000)),mm=Math.floor(secs/60),ss=String(secs%60).padStart(2,'0');
+  const nw=Math.max(0,learnedN()-b.w),rv=Math.max(0,(S.reviewed|0)-b.r),vm=Math.max(0,(S.vmem|0)-b.vm),falls=Math.max(0,att-1);
+  const hd=document.createElement('div');hd.style.cssText='background:#1b2447;color:#fff;padding:12px 14px;border-radius:8px 8px 0 0;display:flex;justify-content:space-between;align-items:center;gap:8px';
+  const l=document.createElement('div');const a1=document.createElement('div');a1.textContent='MATCH REPORT';a1.style.cssText='font-weight:900;letter-spacing:.18em;font-size:16px';const a2=document.createElement('div');a2.textContent='Khmer Jump · official record';a2.style.cssText='font-size:11px;opacity:.75;margin-top:2px';l.appendChild(a1);l.appendChild(a2);
+  const st=document.createElement('div');st.textContent='COMPLETE';st.style.cssText='border:2px solid #7ee0a0;color:#7ee0a0;font-weight:900;letter-spacing:.12em;font-size:12px;padding:3px 8px;border-radius:4px;transform:rotate(-6deg);margin-right:38px';
+  hd.appendChild(l);hd.appendChild(st);el.appendChild(hd);
+  const pp=document.createElement('div');pp.style.cssText='background:#fffdf6;color:#1d1a10;padding:6px 14px 14px;border-radius:0 0 8px 8px;border:1px solid #cfc7ac;border-top:0';
+  const tt=document.createElement('div');tt.textContent=title;tt.style.cssText='font-size:19px;font-weight:800;margin-top:10px';pp.appendChild(tt);
+  const dt=document.createElement('div');dt.textContent=kind+' · '+new Date().toLocaleString();dt.style.cssText='font-size:12px;color:#6b6450';pp.appendChild(dt);
+  pp.appendChild(rptHead('Summary'));
+  const sm=rptTable();const rows=[['Words in match',run.length],['Attempts',att],['Falls',falls],['Clean run',att===1?'Yes ✓':'No'],['Time',mm+':'+ss],['New words learned',nw],['Words reviewed',rv]];
+  if(vm)rows.push(['Bible words memorized',vm]);rows.push(['Total words learned',learnedN().toLocaleString()]);
+  rows.forEach((r,i)=>{const tr=document.createElement('tr');if(i%2)tr.style.background='#f6f1e0';tr.appendChild(rptTd(r[0]));tr.appendChild(rptTd(String(r[1]),'text-align:right;font-weight:700'));sm.appendChild(tr)});pp.appendChild(sm);
+  pp.appendChild(rptHead('Combo gems earned'));
+  const gt=rptTable(['Gem','Rank','Earned','Owned']);let gn=0;
+  if(b.g&&COMBO){const now=runeCounts();for(let t=40;t>=1;t--){const n=now[t]-(b.g[t]||0);if(n>0){gn+=n;const tr=document.createElement('tr');const c0=document.createElement('td');c0.style.cssText='padding:4px 8px;border-bottom:1px solid #d8d2c0;display:flex;align-items:center;gap:8px';const cv=document.createElement('canvas');cv.width=cv.height=32;drawRune(cv.getContext('2d'),t,16,16,14,true);c0.appendChild(cv);const sp=document.createElement('span');sp.textContent=RUNES[t-1]+' Gem';c0.appendChild(sp);tr.appendChild(c0);tr.appendChild(rptTd(t+' / 40','text-align:right;font-weight:700'));tr.appendChild(rptTd('+'+n,'text-align:right;font-weight:800;color:#1a7a3a'));tr.appendChild(rptTd(String(now[t]),'text-align:right'));gt.appendChild(tr)}}}
+  if(!gn){const tr=document.createElement('tr');const td=rptTd('No new combo gems this match.','color:#6b6450');td.colSpan=4;tr.appendChild(td);gt.appendChild(tr)}else{const tr=document.createElement('tr');const td=rptTd('Total gems earned','font-weight:800');td.colSpan=2;tr.appendChild(td);tr.appendChild(rptTd('+'+gn,'text-align:right;font-weight:800;color:#1a7a3a'));tr.appendChild(rptTd(''));gt.appendChild(tr)}
+  pp.appendChild(gt);
+  const nf=GEM_WORDS.filter(w=>gwUnlocked(w)&&b.f.indexOf(w.id)<0);
+  if(nf.length){pp.appendChild(rptHead('Gem word formulas unlocked'));const ft=rptTable();nf.forEach(w=>{const tr=document.createElement('tr');tr.appendChild(rptTd('📜 '+w.name,'font-weight:700'));tr.appendChild(rptTd(w.str+' · '+w.t.length+' sockets','text-align:right'));ft.appendChild(tr)});pp.appendChild(ft)}
+  el.appendChild(pp);
+  const ag=$('rptagain');ag.classList.toggle('hidden',!again);ag.onclick=()=>{$('rpt').classList.add('hidden');again&&again()};
+  $('rpt').classList.remove('hidden');$('rpt').scrollTop=0;
+}
+$('rptdone').onclick=()=>{$('rpt').classList.add('hidden')};
+
 $('invdone').onclick=()=>{$('inv').classList.add('hidden')};
 
 try{const r0=JSON.parse(localStorage.getItem('khmerStore')||'null');if(r0){S.sock=(r0.sock&&typeof r0.sock==='object')?r0.sock:{};S.gw=(r0.gw&&typeof r0.gw==='object')?r0.gw:{}}}catch(e){}
@@ -2919,6 +2988,7 @@ function raceTick(force){
 function raceWin(){
   mode='spec';RACE.spec=true;RACE.conf=[];fail='';if(VS.on){if(vFirst(VS.ref+'|'+VS.nwords,0)){S.vmem=(S.vmem|0)+VS.nwords}vCredit();saveStore()}else{reviewWords(run);learnWords(run);{const m=runeMsg();if(m)abToast(m.trim())}}
   $('q').textContent='🏁 Finished!';$('opts').innerHTML='';
+  try{rptShow('Multiplayer race','Round '+(RACE.round||1))}catch(e){}
   RACE.fin=true;RACE.sig='';
   const me=FB.uid(),ms=Date.now()-RACE.t0;
   try{
