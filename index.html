@@ -2562,7 +2562,7 @@ function invSockRow(it,n){
   for(let i=0;i<n;i++){
     const b=stEl('button','');b.style.cssText='width:48px;height:48px;padding:0;border-radius:50%;background:#10142a;border:2px dashed #5a6290';
     if(a[i]){b.style.border='2px solid #8a90b0';const cv=document.createElement('canvas');cv.width=cv.height=44;cv.style.cssText='display:block;margin:auto';drawRune(cv.getContext('2d'),a[i],22,22,20,true);b.appendChild(cv);
-      b.title='Take out '+RUNES[a[i]-1]+' Gem';b.onclick=()=>{a.splice(i,1);saveStore();gwRefresh();invMsg('');invRender()}}
+      b.title=RUNES[a[i]-1]+' Gem · locked in forever';b.style.cursor='default'}
     else b.disabled=true;
     row.appendChild(b);
   }
@@ -2590,7 +2590,8 @@ function invRenderGems(){
       const a=sockArr(it.key),n=sockN(it.kind,it.id);
       if(a.length>=n){invMsg('Every socket is full.');return}
       if(!av[t]){invMsg('You have no free '+RUNES[t-1]+' Gems.');return}
-      a.push(t);S.gw=S.gw||{};invMsg('');
+      const pk=it.key+':'+t;if(INV.pend!==pk){INV.pend=pk;invMsg('🔒 '+RUNES[t-1]+' Gem will be locked into '+it.name+' forever and can never be taken out or used again. Tap it again to confirm.');return}
+      INV.pend='';a.push(t);S.gw=S.gw||{};invMsg('');
       const w=gemWordOf(it.key);if(w&&!S.gw[w.id]){S.gw[w.id]=1;invMsg('✨ Gem word awakened: '+w.name+'!')}
       saveStore();gwRefresh();invRender();
     };
@@ -2647,7 +2648,7 @@ function invFrame(){
   INV._petFront=true;drawPetAt();
   INV.raf=requestAnimationFrame(invFrame);
 }
-function invOpen(){INV.tab=1;INV.ins='';INV.msg='';$('inv').classList.remove('hidden');invRender();if(!INV.raf){INV.t=0;INV.raf=requestAnimationFrame(invFrame)}}
+function invOpen(){INV.pend='';INV.tab=1;INV.ins='';INV.msg='';$('inv').classList.remove('hidden');invRender();if(!INV.raf){INV.t=0;INV.raf=requestAnimationFrame(invFrame)}}
 document.querySelectorAll('#invtabs button').forEach(b=>b.onclick=()=>{INV.tab=+b.dataset.t;if(INV.tab===1)INV.ins='';invRender()});
 (function(){const cv=$('invcv');
   cv.addEventListener('pointerdown',e=>{INV.drag=true;INV.lx=e.clientX;INV.hold=performance.now()+2500;try{cv.setPointerCapture(e.pointerId)}catch(_){}});
