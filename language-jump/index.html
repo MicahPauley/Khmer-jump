@@ -57,7 +57,6 @@ button.pri{background:var(--acc);border-color:#b8650a;color:#1d1d1f;font-weight:
 .sheet input{flex:1;min-width:0;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
 .row2{display:flex;gap:8px;justify-content:center}
 #fillT{background:#f28c1b;color:#1d1d1f;border:2px solid #b8650a;border-radius:999px;padding:7px 16px;font-size:14px;font-weight:700}
-#progbtn{background:rgba(255,255,255,.12);color:#fff;border:2px solid rgba(255,255,255,.35);border-radius:999px;padding:7px 16px;font-size:14px}
 #invbtn{background:rgba(255,255,255,.12);color:#fff;border:2px solid rgba(255,255,255,.35);border-radius:999px;padding:7px 16px;font-size:14px}
 #storebtn{background:rgba(255,255,255,.12);color:#fff;border:2px solid rgba(255,255,255,.35);border-radius:999px;padding:7px 16px;font-size:14px}
 .sheet h3{margin:10px 0 4px;font-size:15px}.sc{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 10px;margin-bottom:6px}.sc .lvt{flex:1;min-width:0}.sc button{flex:none;padding:8px 12px}.wgrid{display:flex;flex-wrap:wrap;gap:8px}.wbtn{padding:2px;border-radius:12px;line-height:0;position:relative}.wbtn.lk{opacity:.45}.wbtn.x::after{content:'';position:absolute;left:8%;right:8%;top:50%;height:3px;border-radius:2px;background:var(--fg);transform:rotate(-38deg)}.wbtn .lbl.got{color:#1f9d55}.wbtn .lbl{position:absolute;left:0;right:0;bottom:2px;font:700 10px/1 system-ui,sans-serif;color:var(--fg);text-align:center;background:rgba(255,255,255,.7);border-radius:6px;margin:0 3px}.wbtn.sel{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}.stcv{width:56px;height:56px}#stprev .stcv{width:110px;height:110px}
@@ -150,7 +149,6 @@ body.noipa.ipagap .opts button small.ip.na{display:block!important}
     <div class="row2"><button id="edit" class="hidden">✎ My words</button><button id="lvbtn">★ Levels</button><button id="lvverse" class="hidden">📖 Verses</button></div>
     <button id="mpbtn" class="hidden">👥 Multiplayer</button>
     <div class="row2"><button id="storebtn">🏅 Accolades</button><button id="invbtn">🎒 Inventory</button></div>
-    <button id="progbtn">💾 Copy / load progress</button>
     <p id="sync">…</p>
     <p id="audst"></p>
   </div>
@@ -202,15 +200,6 @@ body.noipa.ipagap .opts button small.ip.na{display:block!important}
   <div id="invp1"></div><div id="invp2" class="hidden"></div><div id="invp3" class="hidden"></div>
   <p class="hint" id="invmsg" style="text-align:center"></p>
   <div class="row"><button id="invdone" class="pri" style="margin-left:auto">Close</button></div>
-</div>
-
-<div id="prog" class="sheet hidden">
-  <h2>💾 Copy or load your progress</h2>
-  <p class="hint">Each device and browser keeps its own saves. Tap “Copy my progress”, open the game on the other site or phone, paste it in here and tap “Load pasted progress”. Nothing is lost or doubled.</p>
-  <textarea id="bkbox" spellcheck="false" placeholder="Your progress code appears here, or paste one here" style="flex:none;height:70px;min-height:70px;font-size:12px"></textarea>
-  <div class="row"><button id="bkcopy">Copy my progress</button><button id="bkload" class="pri">Load pasted progress</button></div>
-  <p class="hint" id="bkmsg"></p>
-  <div class="row"><button id="progdone" class="pri" style="margin-left:auto">Close</button></div>
 </div>
 
 <div id="store" class="sheet hidden">
@@ -576,7 +565,7 @@ function kmSet(on){
 })();
 /* top-right close button on every page (sheet) */
 (function(){
-  const map={ljprofiles:['ljpclose'],ljsetup:['ljcancel'],prog:['progdone'],editor:['done'],store:['stdone'],inv:['invdone'],rpt:['rptdone'],levels:['lvdone'],verses:['vclose'],vread:['vrback'],mp:['mpBack','mpPickBack','mpLeave']};
+  const map={ljprofiles:['ljpclose'],ljsetup:['ljcancel'],editor:['done'],store:['stdone'],inv:['invdone'],rpt:['rptdone'],levels:['lvdone'],verses:['vclose'],vread:['vrback'],mp:['mpBack','mpPickBack','mpLeave']};
   for(const id in map){const sh=document.getElementById(id);if(!sh)continue;
     const b=document.createElement('button');b.className='xtop';b.textContent='✕';b.setAttribute('aria-label','Close');
     b.onclick=e=>{e.stopPropagation();for(const x of map[id]){const t=document.getElementById(x);if(t&&t.offsetParent!==null){t.click();return}}};
@@ -2479,20 +2468,6 @@ function bkMerge(d){
   if(typeof d.words==='string'&&d.words.trim()&&(!local||local===SAMPLE)){$('words').value=d.words;updCount()}
   creditLevels();saveStore();stRender();
 }
-$('bkcopy').onclick=async()=>{
-  const c=bkEncode(),b=$('bkbox'),m=$('bkmsg');b.value=c;b.focus();b.select();
-  try{await navigator.clipboard.writeText(c);m.textContent='Copied. Paste it into the game on your other site or phone.'}
-  catch(e){m.textContent='Select the code in the box above and copy it by hand (tap and hold, then Copy).'}
-};
-$('bkload').onclick=()=>{
-  const m=$('bkmsg'),t=($('bkbox').value||'').trim();
-  try{
-    if(t.slice(0,4)!=='KJ1:')throw new Error('x');
-    const d=JSON.parse(decodeURIComponent(escape(atob(t.slice(4)))));
-    const before=learnedN();bkMerge(d);
-    m.textContent='Loaded. You now have '+learnedN()+' words learned ('+(learnedN()-before)+' new).';$('bkbox').value='';
-  }catch(e){m.textContent='That code did not work. Copy it again from the other game and paste the whole thing.'}
-};
 $('storebtn').onclick=()=>{$('store').classList.remove('hidden');stRender()};
 $('stdone').onclick=()=>{$('store').classList.add('hidden')};
 /* ===== inventory, sockets, gem words ===== */
@@ -2705,7 +2680,7 @@ document.querySelectorAll('#invtabs button').forEach(b=>b.onclick=()=>{INV.tab=+
   cv.addEventListener('pointerdown',e=>{INV.drag=true;INV.lx=e.clientX;INV.hold=performance.now()+2500;try{cv.setPointerCapture(e.pointerId)}catch(_){}});
   cv.addEventListener('pointermove',e=>{if(!INV.drag)return;INV.ang+=(e.clientX-INV.lx)*.02;INV.lx=e.clientX;INV.hold=performance.now()+2500});
   const up=()=>{INV.drag=false};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up)})();
-$('invbtn').onclick=invOpen;$('progbtn').onclick=()=>$('prog').classList.remove('hidden');$('progdone').onclick=()=>$('prog').classList.add('hidden');
+$('invbtn').onclick=invOpen;
 var RPT0=null;
 function rptSnap(){RPT0={t:Date.now(),w:learnedN(),r:S.reviewed|0,g:COMBO?runeCounts().slice():null,f:GEM_WORDS.filter(gwUnlocked).map(x=>x.id),vm:S.vmem|0}}
 function rptTd(t,st){const td=document.createElement('td');td.textContent=t;td.style.cssText='padding:6px 8px;border-bottom:1px solid #d8d2c0;'+(st||'');return td}

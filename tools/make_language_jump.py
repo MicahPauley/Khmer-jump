@@ -120,7 +120,7 @@ SHEETS = '''<div id="ljsetup" class="sheet hidden">
 
 <div id="rpt" class="sheet hidden"'''
 rep('<div id="rpt" class="sheet hidden"',SHEETS)
-rep("map={prog:['progdone'],","map={ljprofiles:['ljpclose'],ljsetup:['ljcancel'],prog:['progdone'],")
+rep("map={","map={ljprofiles:['ljpclose'],ljsetup:['ljcancel'],")
 OVER = r'''
 /* ===== Language Jump overrides: any language pair ===== */
 function hasAud(){return false}
