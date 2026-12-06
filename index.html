@@ -269,6 +269,10 @@ body.noipa.ipagap .opts button small.ip.na{display:block!important}
       <textarea id="mpOwnTa" rows="6" spellcheck="false" autocomplete="off" autocapitalize="off" style="width:100%;box-sizing:border-box;font-size:16px" placeholder="water = ទឹក&#10;house = ផ្ទះ"></textarea>
       <div class="hint" id="mpOwnCt"></div>
       <div class="row"><button id="mpOwnFill">✨ Fill in</button><button class="pri" id="mpOwnReady" disabled>✔ Ready</button></div>
+      <p class="hint" style="margin:10px 0 4px">Or pick one of your own levels:</p>
+      <div class="row"><select id="mpOwnSel" style="flex:1;min-width:0;font-size:15px;padding:8px"></select></div>
+      <div class="row"><button id="mpOwnMode">🎲 Random 30</button><button id="mpOwnUse" class="pri">📚 Use this level</button></div>
+      <div class="hint" id="mpOwnLvMsg"></div>
     </div>
     <p class="hint hidden" id="mpWait">Waiting for the host to start the race…</p>
     <div class="row" style="justify-content:center"><button id="mpShare">🔗 Share invite link</button></div>
@@ -2919,7 +2923,27 @@ function ownRender(m,pl){
   $('mpOwnCt').textContent=me.rdy?'You are ready. The host can start any time.':n+' of 30 words'+(tot>n?' · '+(tot-n)+' line'+(tot-n>1?'s':'')+' missing a side':'')+(n>30?' · too many, remove '+(n-30):'');
   const b=$('mpOwnReady');b.textContent=me.rdy?'✎ Edit my words':'✔ Ready';b.disabled=me.rdy?false:n!==30||tot!==30;
   $('mpOwnFill').disabled=!!me.rdy;
+  ownLvFill(!!me.rdy);
 }
+function ownLvFill(lock){
+  const sel=$('mpOwnSel'),lv=(typeof LV!=='undefined'&&LV)||[],sig=lv.map(x=>x.id+x.name+x.n).join('|');
+  if(sel.dataset.sig!==sig){sel.dataset.sig=sig;const keep=sel.value;sel.textContent='';
+    if(!lv.length){const o=document.createElement('option');o.textContent='No saved levels yet';o.value='';sel.appendChild(o)}
+    lv.forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.name+' · '+(x.n||parseText(x.text).length)+' words';sel.appendChild(o)});
+    if(keep&&lv.some(x=>x.id===keep))sel.value=keep}
+  $('mpOwnMode').textContent=MP.ownRand===false?'⬆ First 30':'🎲 Random 30';
+  $('mpOwnSel').disabled=$('mpOwnMode').disabled=$('mpOwnUse').disabled=lock||!lv.length;
+}
+$('mpOwnMode').onclick=()=>{MP.ownRand=MP.ownRand===false;ownLvFill(false)};
+$('mpOwnUse').onclick=()=>{
+  const lv=(typeof LV!=='undefined'&&LV)||[],l=lv.find(x=>x.id===$('mpOwnSel').value),m=$('mpOwnLvMsg');if(!l)return;
+  let a=parseText(l.text).filter(x=>x.en&&x.km);if(!a.length){m.textContent='That level has no complete words.';return}
+  const tot=a.length;
+  if(a.length>30){if(MP.ownRand===false)a=a.slice(0,30);else{a=a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).slice(0,30).map(x=>x[1])}}
+  const ta=$('mpOwnTa');ta.value=a.map(x=>x.en+' = '+x.km).join('\n');try{localStorage.setItem('khmerOwnWords',ta.value)}catch(e){}
+  m.textContent=tot>30?'Took '+(MP.ownRand===false?'the first 30':'30 random')+' of the '+tot+' words in “'+l.name+'”.':'Loaded “'+l.name+'”'+(tot<30?' ('+tot+' words, add '+(30-tot)+' more).':'.');
+  if(MP.room)ownRender(MP.room.meta,MP.room.players||{});
+};
 async function ownFill(){
   const ta=$('mpOwnTa'),lines=ta.value.split('\n');let ch=false;$('mpOwnFill').disabled=true;
   try{for(let i=0;i<lines.length;i++){
