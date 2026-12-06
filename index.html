@@ -636,7 +636,8 @@ async function tnDecode(k){
 }
 function tnStop(){tnTok++;tnSrcs.forEach(s=>{try{s.stop()}catch(e){}});tnSrcs=[];tnAt=0}
 var audStat='';function setAud(t){audStat=t;const e=$('audst');if(e)e.textContent=t;const f=$('audst2');if(f)f.textContent=t}
-function unlockAudio(){
+function unlockAudio(force){
+  if(!force&&!SND.on)return; /* with sound off, never grab the phone's audio, so other apps' music keeps playing */
   try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
   try{if(!window.__sil){ // a silent looping <audio> makes iPhones play Web Audio even when the silent switch is on
     const n=4000,u=new Uint8Array(44+n),dv=new DataView(u.buffer),w=(o,t)=>{for(let i=0;i<t.length;i++)u[o+i]=t.charCodeAt(i)};
@@ -646,13 +647,15 @@ function unlockAudio(){
 }
 function tnCtxGet(){const AC=window.AudioContext||window.webkitAudioContext;if(!tnCtx){try{tnCtx=new AC({sampleRate:16000})}catch(e){tnCtx=new AC()}}return tnCtx}
 /* keep audio alive: phones suspend/interrupt the audio engine (lock screen, calls, app switch, silent switch), so nudge it on every tap and when the app comes back */
+var AUD_GEST=false;
 function audioNudge(){
+  if(!SND.on||!AUD_GEST)return;
   try{if(window.__sil&&window.__sil.paused){const pr=window.__sil.play();if(pr&&pr.catch)pr.catch(()=>{})}else if(!window.__sil)unlockAudio()}catch(e){}
   try{if(tnCtx&&tnCtx.state==='closed')tnCtx=null;const c=tnCtxGet();if(c.state!=='running')c.resume();
     if(!c.__primed){c.__primed=1;const b=c.createBuffer(1,1,16000),n=c.createBufferSource();n.buffer=b;n.connect(c.destination);n.start(0)}}catch(e){}
   try{if(MUS.ctx&&MUS.ctx.state!=='running'&&MUS.ctx.state!=='closed')MUS.ctx.resume()}catch(e){}
 }
-for(const ev of ['pointerdown','touchstart','touchend','keydown'])addEventListener(ev,audioNudge,true);
+for(const ev of ['pointerdown','touchstart','touchend','keydown'])addEventListener(ev,()=>{AUD_GEST=true;audioNudge()},true);
 addEventListener('pageshow',audioNudge);addEventListener('focus',audioNudge);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)audioNudge()});
 /* ---- Bible chapter audio (KHSV, PeakSlab). Loaded only when a verse is played. ---- */
@@ -719,7 +722,7 @@ function baHas(ref){return !!baRef(ref)}
 /* plays one verse (or range); resolves when scheduled, calls st('loading'|'playing'|'done'|'err:'+msg) */
 async function baPlay(ref,st){
   const R=baRef(ref);if(!R)throw Error('no-map');
-  unlockAudio();const ctx=tnCtxGet();try{ctx.resume()}catch(e){}
+  unlockAudio(true);const ctx=tnCtxGet();try{ctx.resume()}catch(e){}
   tnStop();const tok=tnTok;st('loading');
   const s=await baOpen(),x=await tnWasm();if(tok!==tnTok)return;
   const key=R.code+' '+R.ch,recs=s.get(key),tm=s.get(key+' km-khsv');
@@ -748,7 +751,9 @@ var tnG=null;
 function tnOut(){const c=tnCtxGet();if(!tnG){tnG=c.createGain();tnG.gain.value=1.25;tnG.connect(c.destination)}return tnG}
 var duckT=0;
 function musDuck(sec){try{if(!MUS.g||!MUS.ctx||!MUS.playing)return;const g=MUS.g.gain,c=MUS.ctx.currentTime;g.cancelScheduledValues(c);g.setTargetAtTime((MUS.v||.1)*.25,c,.04);clearTimeout(duckT);duckT=setTimeout(()=>{try{MUS.g.gain.setTargetAtTime(MUS.v||.1,MUS.ctx.currentTime,.3)}catch(e){}},sec*1000)}catch(e){}}
-function sndSet(on){SND.on=on;try{localStorage.setItem('khmerSnd',on?'1':'0')}catch(e){}if(!on){try{tnStop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}try{MUS.sync()}catch(e){}
+function sndSet(on){SND.on=on;try{localStorage.setItem('khmerSnd',on?'1':'0')}catch(e){}if(!on){try{tnStop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}
+    try{if(window.__sil)window.__sil.pause()}catch(e){}try{if(tnCtx&&tnCtx.state==='running')tnCtx.suspend()}catch(e){}try{if(MUS.ctx&&MUS.ctx.state==='running')MUS.ctx.suspend()}catch(e){}try{if(navigator.audioSession)navigator.audioSession.type='auto'}catch(e){}}
+  try{MUS.sync()}catch(e){}
   for(const id of ['sndbtn','sndBtn2']){const b=document.getElementById(id);if(b)b.textContent=id==='sndbtn'?(on?'🔊':'🔇'):(on?'🔊 Sound ✓':'🔇 Sound off')}}
 function tnSpeak(t,queue){
   if(!SND.on)return;
