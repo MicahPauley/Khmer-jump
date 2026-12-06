@@ -156,7 +156,7 @@ body.noipa.ipagap .opts button small.ip.na{display:block!important}
 
 <div id="editor" class="sheet hidden">
   <h2>My words</h2>
-  <p class="hint">One per line: <code>English = Khmer</code>. Put both on every line. The words are mixed up on the spikes every attempt, but the level itself stays the same.</p>
+  <p class="hint">One per line: <code>English = Khmer</code>. Put both on every line. To practice sounds instead, put the IPA on the right: <code>English = /tɨk/</code> (the IPA can go in slashes or brackets). The words are mixed up on the spikes every attempt, but the level itself stays the same.</p>
   <textarea id="words" spellcheck="false"></textarea>
   <p class="hint" id="count"></p>
   <div class="row"><input id="lvname" placeholder="Level name (optional)" maxlength="40" autocomplete="off"><button class="pri" id="savelv">💾 Save as level</button></div>
@@ -314,11 +314,15 @@ let diff='medium';
 try{const s=localStorage.getItem('khmerWords');$('words').value=s||SAMPLE}catch(e){$('words').value=SAMPLE}
 
 const KH=/[\u1780-\u17FF]/;
+const IPAC=/[\u0250-\u02FF\u1D00-\u1DBF\u0300-\u036F]/;
+function ipaLike(s){return /^[\/\[].+[\/\]]$/.test(s)||IPAC.test(s)}
+function ipaStrip(s){return s.replace(/^[\/\[]\s*/,'').replace(/\s*[\/\]]$/,'')}
 function parseText(t){
   return t.split('\n').map(l=>l.replace(/^\s*[\d\u17E0-\u17E9]+\s*[.)\-:]?\s*/,'').split(/=|\t/).map(s=>s.trim()).filter(Boolean)).map(p=>{
     if(!p.length)return null;
     if(p.length===1)return KH.test(p[0])?{en:'',km:p[0]}:(/[A-Za-z]/.test(p[0])?{en:p[0],km:''}:null);
-    const k=p.findIndex(s=>KH.test(s));if(k<0){const e0=p.join(' ');return /[A-Za-z]/.test(e0)?{en:e0,km:''}:null}
+    const k=p.findIndex(s=>KH.test(s));if(k<0&&p.length>=2){const j=p.findIndex((s,i)=>i>0&&ipaLike(s))>0?p.findIndex((s,i)=>i>0&&ipaLike(s)):(ipaLike(p[0])?0:-1);if(j>=0){const e1=p.filter((s,i)=>i!==j).join(' ');if(/[A-Za-z]/.test(e1)&&!ipaLike(e1))return{en:e1,km:ipaStrip(p[j]),ipa:1}}}
+    if(k<0){const e0=p.join(' ');return /[A-Za-z]/.test(e0)?{en:e0,km:''}:null}
     const e=p.filter((s,i)=>i!==k).join(' ');return {en:/[A-Za-z]/.test(e)?e:'',km:p[k]};
   }).filter(Boolean);
 }
@@ -331,7 +335,7 @@ async function autoEn(){ /* a line with only Khmer gets its English from the dic
   try{const ta=$('words'),lines=ta.value.split('\n');let ch=false;
     for(let i=0;i<lines.length;i++){
       const raw=lines[i],t=raw.replace(/^\s*[\d\u17E0-\u17E9]+\s*[.)\-:]?\s*/,'').trim();
-      if(t&&!KH.test(t)&&/[A-Za-z]/.test(t)){const en=t.split(/=|\t/)[0].trim(),k2=await alignLook(en).catch(()=>null);if(k2){lines[i]=en+' = '+k2;ch=true;n++}continue}
+      if(t&&!KH.test(t)&&/[A-Za-z]/.test(t)){if(parseText(t).some(x=>x.ipa))continue;const en=t.split(/=|\t/)[0].trim(),k2=await alignLook(en).catch(()=>null);if(k2){lines[i]=en+' = '+k2;ch=true;n++}continue}
       if(!t||!KH.test(t)||/[A-Za-z]/.test(t))continue;
       const km=t.split(/=|\t/).map(x=>x.trim()).filter(Boolean).find(x=>KH.test(x));if(!km)continue;
       const d=await dictLook(km.replace(/[\u200b]/g,'')).catch(()=>null);
@@ -766,7 +770,7 @@ function tnSpeak(t,queue){
   });
 }
 function speak(t,queue){
-  if(!SND.on)return;
+  if(!SND.on)return;if(!KH.test(t))return;
   if(!queue)tnStop();
   if(tnHas(t)){tnSpeak(t,queue);return}
   tts(t,queue);
