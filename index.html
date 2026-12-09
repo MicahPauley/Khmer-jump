@@ -1848,7 +1848,7 @@ function stRenderRN(){
   if(!COMBO){box.appendChild(stEl('p','hint','Loading the combo word list…'));return}
   const cn=runeCounts();let tot=0,kinds=0,pow=0;for(let g=1;g<=40;g++){tot+=cn[g];if(cn[g])kinds++;pow+=cn[g]*g}
   const h=stEl('p','','💎 '+tot.toLocaleString()+' combo gem'+(tot===1?'':'s')+' · '+kinds+' of 40 kinds');h.style.cssText='text-align:center;font-weight:800;font-size:18px;margin:6px 0';box.appendChild(h);
-  box.appendChild(stEl('p','hint','Learn a combo word to earn a gem. Group 1 = easiest, 40 = hardest. Tap a gem to see its words. Power: '+pow.toLocaleString()));
+  box.appendChild(stEl('p','hint','Learn a combo word to earn a gem. Group 1 = easiest, 40 = hardest. Tap a gem to jump to its words below. Power: '+pow.toLocaleString()));
   const g=stEl('div','wgrid');
   for(let t=1;t<=40;t++){
     const on=cn[t]>0,b=stEl('button','wbtn'+(RN_SEL===t?' sel':'')+(on?'':' lk'));
@@ -1856,24 +1856,28 @@ function stRenderRN(){
     const cv=document.createElement('canvas');cv.width=cv.height=56;cv.className='stcv';
     const c=cv.getContext('2d');drawRune(c,t,28,28,25,on);
     if(on){c.fillStyle='#e63946';c.beginPath();c.arc(44,12,10,0,7);c.fill();c.fillStyle='#fff';c.font='bold 11px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(fmtK(cn[t]),44,12)}
-    b.appendChild(cv);b.onclick=()=>{RN_SEL=t;stRenderRN()};g.appendChild(b);
+    b.appendChild(cv);b.onclick=()=>{RN_SEL=t;RN_SCROLL=1;stRenderRN()};g.appendChild(b);
   }
   box.appendChild(g);
-  const t=RN_SEL,det=stEl('div','');det.style.cssText='margin-top:12px;text-align:center';
-  let size=0;COMBO.forEach(v=>{if(v===t)size++});
-  const ex=[];for(const k in S.learned){if(comboGroup(k)===t)ex.push(runeNorm(k))}
-  det.appendChild(stEl('p','','Group '+t+' · '+RUNES[t-1]+' Gem'+(t===40?' ★ the special gem':'')));det.firstChild.style.cssText='font-weight:800;font-size:16px;margin:4px 0';
-  det.appendChild(stEl('p','hint',cn[t]+' of '+size.toLocaleString()+' combo words learned'+(t===1?' · easiest':t===40?' · hardest':'')));
-  if(ex.length){
-    const wrap=stEl('div','');wrap.style.cssText='max-height:340px;overflow:auto;border:1px solid rgba(128,128,160,.35);border-radius:10px;margin-top:6px;text-align:left';
+  box.appendChild(stEl('h3','','Your gem words'));
+  const byG={};for(const k in S.learned){const g0=comboGroup(k);if(g0)(byG[g0]=byG[g0]||[]).push(runeNorm(k))}
+  const wrap=stEl('div','');wrap.style.cssText='max-height:420px;overflow:auto;border:1px solid rgba(128,128,160,.35);border-radius:10px;text-align:left;position:relative';wrap.id='rnlist';
+  let any=false;
+  for(let t=1;t<=40;t++){
+    const ex=byG[t];if(!ex||!ex.length)continue;any=true;
+    const hd=stEl('div','');hd.id='rng'+t;hd.style.cssText='position:sticky;top:0;z-index:1;background:#1b2038;color:#fff;padding:6px 10px;font-weight:800;display:flex;align-items:center;gap:8px';
+    const cv=document.createElement('canvas');cv.width=cv.height=28;drawRune(cv.getContext('2d'),t,14,14,12,true);hd.appendChild(cv);
+    hd.appendChild(stEl('span','',RUNES[t-1]+' Gem · group '+t+(t===1?' · easiest':t===40?' · hardest':'')+' · '+ex.length));wrap.appendChild(hd);
     const tb=document.createElement('table');tb.style.cssText='width:100%;border-collapse:collapse;font-size:14px';
-    const hd=document.createElement('tr');for(const x of['Khmer','Meaning','IPA']){const th=document.createElement('th');th.textContent=x;th.style.cssText='position:sticky;top:0;background:#1b2038;color:#fff;padding:6px 8px;text-align:left;font-size:12px';hd.appendChild(th)}tb.appendChild(hd);
     for(const k of ex){const inf=(CINFO&&CINFO.get(k))||['',''],tr=document.createElement('tr');tr.style.borderTop='1px solid rgba(128,128,160,.25)';
       [k,inf[0],inf[1]].forEach((x,n)=>{const td=document.createElement('td');td.textContent=x;td.style.cssText='padding:6px 8px;vertical-align:top'+(n===0?';font-size:18px;font-weight:700;padding-left:14px':n===2?';font-size:12px;opacity:.85':'');tr.appendChild(td)});tb.appendChild(tr)}
-    wrap.appendChild(tb);det.appendChild(wrap);
-  }else det.appendChild(stEl('p','hint','None yet. Put combo words from group '+t+' in a level and learn them.'));
-  box.appendChild(det);
+    wrap.appendChild(tb);
+  }
+  if(!any)wrap.appendChild(stEl('p','hint','None yet. Learn combo words to earn gems and see their words here.'));
+  box.appendChild(wrap);
+  if(RN_SEL&&cn[RN_SEL]){const h=document.getElementById('rng'+RN_SEL);if(h&&RN_SCROLL){RN_SCROLL=0;setTimeout(()=>{wrap.scrollTop=h.offsetTop},0)}}
 }
+var RN_SCROLL=0;
 function learnedN(){return Object.keys(S.learned).length}
 function prog(){return Math.max(0,learnedN()-(S.base||0))}
 function reached(c){return c.secret?learnedN()>=c.thr:prog()>=c.thr}
@@ -2669,7 +2673,7 @@ document.querySelectorAll('#invtabs button').forEach(b=>b.onclick=()=>{INV.tab=+
   const up=()=>{INV.drag=false};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up)})();
 $('invbtn').onclick=invOpen;
 var RPT0=null;
-function rptSnap(){RPT0={t:Date.now(),w:learnedN(),r:S.reviewed|0,g:COMBO?runeCounts().slice():null,f:GEM_WORDS.filter(gwUnlocked).map(x=>x.id),vm:S.vmem|0}}
+function rptSnap(){RPT0={k:new Set(Object.keys(S.learned)),t:Date.now(),w:learnedN(),r:S.reviewed|0,g:COMBO?runeCounts().slice():null,f:GEM_WORDS.filter(gwUnlocked).map(x=>x.id),vm:S.vmem|0}}
 function rptTd(t,st){const td=document.createElement('td');td.textContent=t;td.style.cssText='padding:6px 8px;border-bottom:1px solid #d8d2c0;'+(st||'');return td}
 function rptTable(cols){const tb=document.createElement('table');tb.style.cssText='width:100%;border-collapse:collapse;font-size:14px;margin:0 0 4px';if(cols){const tr=document.createElement('tr');cols.forEach((c,i)=>{const th=document.createElement('th');th.textContent=c;th.style.cssText='background:#e6dfc9;color:#3a3220;font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:5px 8px;text-align:'+(i?'right':'left');tr.appendChild(th)});tb.appendChild(tr)}return tb}
 function rptHead(t){const h=document.createElement('div');h.textContent=t;h.style.cssText='font-weight:800;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#7a6a3a;margin:14px 0 4px;border-bottom:2px solid #7a6a3a;padding-bottom:2px';return h}
@@ -2689,8 +2693,8 @@ function rptShow(kind,title,again){
   if(vm)rows.push(['Bible words memorized',vm]);rows.push(['Total words learned',learnedN().toLocaleString()]);
   rows.forEach((r,i)=>{const tr=document.createElement('tr');if(i%2)tr.style.background='#f6f1e0';tr.appendChild(rptTd(r[0]));tr.appendChild(rptTd(String(r[1]),'text-align:right;font-weight:700'));sm.appendChild(tr)});pp.appendChild(sm);
   pp.appendChild(rptHead('Combo gems earned'));
-  const gt=rptTable(['Gem','Rank','Earned','Owned']);let gn=0;
-  if(b.g&&COMBO){const now=runeCounts();for(let t=40;t>=1;t--){const n=now[t]-(b.g[t]||0);if(n>0){gn+=n;const tr=document.createElement('tr');const c0=document.createElement('td');c0.style.cssText='padding:4px 8px;border-bottom:1px solid #d8d2c0;display:flex;align-items:center;gap:8px';const cv=document.createElement('canvas');cv.width=cv.height=32;drawRune(cv.getContext('2d'),t,16,16,14,true);c0.appendChild(cv);const sp=document.createElement('span');sp.textContent=RUNES[t-1]+' Gem';c0.appendChild(sp);tr.appendChild(c0);tr.appendChild(rptTd(t+' / 40','text-align:right;font-weight:700'));tr.appendChild(rptTd('+'+n,'text-align:right;font-weight:800;color:#1a7a3a'));tr.appendChild(rptTd(String(now[t]),'text-align:right'));gt.appendChild(tr)}}}
+  const gt=rptTable(['Gem','Rank','Earned','Owned']);let gn=0;const NW={};if(b.k&&COMBO)for(const k in S.learned){if(!b.k.has(k)){const g0=comboGroup(k);if(g0)(NW[g0]=NW[g0]||[]).push(k)}}
+  if(b.g&&COMBO){const now=runeCounts();for(let t=40;t>=1;t--){const n=now[t]-(b.g[t]||0);if(n>0){gn+=n;const tr=document.createElement('tr');const c0=document.createElement('td');c0.style.cssText='padding:4px 8px;border-bottom:1px solid #d8d2c0;display:flex;align-items:center;gap:8px';const cv=document.createElement('canvas');cv.width=cv.height=32;drawRune(cv.getContext('2d'),t,16,16,14,true);c0.appendChild(cv);const sp=document.createElement('span');sp.textContent=RUNES[t-1]+' Gem';c0.appendChild(sp);tr.appendChild(c0);tr.appendChild(rptTd(t+' / 40','text-align:right;font-weight:700'));tr.appendChild(rptTd('+'+n,'text-align:right;font-weight:800;color:#1a7a3a'));tr.appendChild(rptTd(String(now[t]),'text-align:right'));gt.appendChild(tr);const ws=NW[t]||[];if(ws.length){const r2=document.createElement('tr'),td2=document.createElement('td');td2.colSpan=4;td2.style.cssText='padding:0 8px 8px 48px;border-bottom:1px solid #d8d2c0;font-size:13px;color:#3a3220';ws.forEach(k=>{const inf=(CINFO&&CINFO.get(runeNorm(k)))||['',''],d=document.createElement('div');d.style.cssText='padding:1px 0';const kb=document.createElement('b');kb.textContent=k;kb.style.fontSize='15px';d.appendChild(kb);d.appendChild(document.createTextNode((inf[0]?' — '+inf[0]:'')+(inf[1]?'  /'+inf[1]+'/':'')));td2.appendChild(d)});r2.appendChild(td2);gt.appendChild(r2)}}}}
   if(!gn){const tr=document.createElement('tr');const td=rptTd('No new combo gems this match.','color:#6b6450');td.colSpan=4;tr.appendChild(td);gt.appendChild(tr)}else{const tr=document.createElement('tr');const td=rptTd('Total gems earned','font-weight:800');td.colSpan=2;tr.appendChild(td);tr.appendChild(rptTd('+'+gn,'text-align:right;font-weight:800;color:#1a7a3a'));tr.appendChild(rptTd(''));gt.appendChild(tr)}
   pp.appendChild(gt);
   const nf=GEM_WORDS.filter(w=>gwUnlocked(w)&&b.f.indexOf(w.id)<0);
