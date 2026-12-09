@@ -1745,6 +1745,12 @@ var PAL=[['Ruby','#e11d48'],['Emerald','#10b981'],['Cobalt','#1d4ed8'],['Violet'
 var COLS=PAL.map(([n,c],i)=>({id:'c'+(i+1),name:n,c,thr:[75,250,600,1300][i]}));
 COLS.push({id:'c'+NCOL,name:'Shiny Diamond',c:'#9be7ff',hi:'#ffffff',lo:'#4aa8d8',shine:1,thr:3000});
 var SCOLS=[['Obsidian','#2b2b3a','#6b6b8a','#0b0b14',4000],['Solar Gold','#ffc400','#fff3a0','#c77d00',5200],['Aurora','#3dffb0','#d4fff0','#00a86b',6500],['Nebula','#b36bff','#ffd6ff','#4a1d96',8000],['Cosmic White','#f0f4ff','#ffffff','#8fa3ff',10000]].map((q,i)=>({id:'s'+(i+1),name:q[0],c:q[1],hi:q[2],lo:q[3],shine:1,thr:q[4],secret:1}));
+function sockCap(kind,id){
+  const d=stEl('div','');d.style.cssText='font:700 10px/1.25 system-ui,sans-serif;text-align:center;margin-top:3px;max-width:78px;color:var(--fg)';
+  let n=0,f=0,w=null;try{n=sockN(kind,id);f=((S.sock||{})[kind+':'+id]||[]).length;w=gemWordOf(kind+':'+id)}catch(e){}
+  d.appendChild(stEl('div','','💎 '+n+' socket'+(n===1?'':'s')));
+  const l2=stEl('div','',w?'✨ '+w.name:(f>=n&&n?'full · no word':f?f+'/'+n+' filled':'empty'));l2.style.cssText='font-weight:'+(w?'800':'600')+';opacity:'+(w?1:.7)+';'+(w?'color:#1f9d55':'');d.appendChild(l2);return d}
+function sockWrap(b,kind,id,ok){const w=stEl('div','');w.style.cssText='display:flex;flex-direction:column;align-items:center';w.appendChild(b);if(ok)w.appendChild(sockCap(kind,id));return w}
 function secTile(){const b=stEl('button','wbtn lk');b.disabled=true;b.textContent='？';b.style.cssText='font-size:26px;font-weight:800;opacity:.55';b.setAttribute('aria-label','Secret accolade');return b}
 var S={learned:{},base:0,prestige:0,eqC:'orange',eqS:'square',eqH:'',eqG:{},mpWins:0,reviewed:0,eqP:'',vmem:0,eqA:''};
 try{const r=JSON.parse(localStorage.getItem('khmerStore')||'null');if(r&&typeof r==='object'){S.learned=Object.assign({},r.learned||{});S.base=r.base|0;S.prestige=Math.min(MAXP,r.prestige|0);S.eqC=r.eqC||'orange';S.eqS=r.eqS||'square';S.eqH=r.eqH||'';S.eqG=(r.eqG&&typeof r.eqG==='object')?r.eqG:{};S.mpWins=r.mpWins|0;S.reviewed=r.reviewed|0;S.eqP=r.eqP||'';S.vmem=r.vmem|0;S.eqA=r.eqA||''}}catch(e){}
@@ -2176,7 +2182,7 @@ function stRenderVS(){
     b.title=a.name+' · '+a.thr.toLocaleString()+' words';b.setAttribute('aria-label',a.name);
     const cv=document.createElement('canvas');cv.width=cv.height=56;cv.className='stcv';{const c=cv.getContext('2d');c.fillStyle='#1b2038';c.fillRect(0,0,56,56);c.translate(28,28);try{drawBlock(c,18,'square',colorOf(S.eqC),1,false,{a:a.id,g:{},h:''})}catch(e){}}
     b.appendChild(cv);b.appendChild(stEl('span','lbl'+(ok?' got':''),(ok?'✓ ':'')+fmtK(a.thr)));
-    b.disabled=!ok;b.onclick=()=>{S.eqA=S.eqA===a.id?'':a.id;saveStore();stRender()};g.appendChild(b);
+    b.disabled=!ok;b.onclick=()=>{S.eqA=S.eqA===a.id?'':a.id;saveStore();stRender()};g.appendChild(sockWrap(b,'a',a.id,ok));
   }
   box.appendChild(g);
 }
@@ -2213,7 +2219,7 @@ function stRenderRV(){
     const cv=document.createElement('canvas');cv.width=cv.height=56;cv.className='stcv';{const c=cv.getContext('2d');drawPet(c,p.id,28,30,0,30)}
     b.appendChild(cv);
     b.appendChild(stEl('span','lbl'+(ok?' got':''),(ok?'✓ ':'')+fmtK(p.thr)));
-    b.disabled=!ok;b.onclick=()=>{S.eqP=S.eqP===p.id?'':p.id;saveStore();stRender()};g.appendChild(b);
+    b.disabled=!ok;b.onclick=()=>{S.eqP=S.eqP===p.id?'':p.id;saveStore();stRender()};g.appendChild(sockWrap(b,'p',p.id,ok));
   }
   box.appendChild(g);
 }
@@ -2389,7 +2395,7 @@ function stRender(){
     b.title=ht.name+' · '+ht.thr+' words';b.setAttribute('aria-label',ht.name);
     b.appendChild(stCanvas(S.eqS,colorOf(S.eqC),56,{h:ht.id,g:{}}));
     b.appendChild(stEl('span','lbl'+(rc?' got':''),rc?'✓ '+ht.thr:String(ht.thr)));
-    b.disabled=!ok;b.onclick=()=>{S.eqH=S.eqH===ht.id?'':ht.id;saveStore();stRender()};gh.appendChild(b);
+    b.disabled=!ok;b.onclick=()=>{S.eqH=S.eqH===ht.id?'':ht.id;saveStore();stRender()};gh.appendChild(sockWrap(b,'h',ht.id,ok));
   }
   shop.appendChild(gh);
   const war=$('stwar');war.textContent='';
@@ -2424,7 +2430,7 @@ function stRenderMP(){
     b.appendChild(stCanvas(S.eqS,colorOf(S.eqC),56,{h:'',g:{[o.slot]:o.id}}));
     b.appendChild(stEl('span','lbl'+(ok?' got':''),ok?'✓ '+o.thr:String(o.thr)));
     b.disabled=!ok;b.onclick=()=>{S.eqG=S.eqG||{};if(S.eqG[o.slot]===o.id)delete S.eqG[o.slot];else S.eqG[o.slot]=o.id;saveStore();stRender()};
-    g.appendChild(b);
+    g.appendChild(sockWrap(b,'o',o.id,ok));
   }
   box.appendChild(g);
   const rb=stEl('button','','Take everything off');rb.style.marginTop='10px';rb.onclick=()=>{S.eqG={};saveStore();stRender()};box.appendChild(rb);
