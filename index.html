@@ -84,7 +84,7 @@ body.km,body.km *{font-family:'Noto Sans Khmer','Khmer OS','Leelawadee UI',syste
 .itile{display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:6px;min-width:72px;color:var(--fg)}.itile small{font-size:11px}.itile.sel{border-color:var(--acc)}.pip{width:8px;height:8px;border-radius:50%;border:1.5px solid #8a90b0;margin:1px;display:inline-block;color:#fff}.pip.f{background:currentColor;border-color:currentColor}
 #sttabs::-webkit-scrollbar{display:none}
 @keyframes stIn{from{opacity:0;transform:translateX(var(--sd,30px))}to{opacity:1;transform:none}}.stin{animation:stIn .22s ease-out}
-.nbadge{position:absolute;top:-7px;right:-4px;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:10px;background:#e63946;color:#fff;font:800 12px/20px system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px #fff;z-index:3;pointer-events:none}#storebtn,#invbtn,#sttabs .stab,#invtabs button{position:relative;overflow:visible}.wbtn.newacc{position:relative;box-shadow:0 0 0 3px #e63946,0 0 14px #e63946;animation:nacc 1s ease-in-out infinite}.wbtn.newacc::after{content:'NEW';position:absolute;top:-7px;left:-5px;background:#e63946;color:#fff;font:800 9px/13px system-ui;padding:0 5px;border-radius:7px;z-index:2}@keyframes nacc{50%{box-shadow:0 0 0 3px #ff8a93,0 0 22px #ff5a66}}
+.musbtn,#musbtn,#musBtn2{display:none!important}.nbadge{position:absolute;top:-7px;right:-4px;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:10px;background:#e63946;color:#fff;font:800 12px/20px system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px #fff;z-index:3;pointer-events:none}#storebtn,#invbtn,#sttabs .stab,#invtabs button{position:relative;overflow:visible}.wbtn.newacc{position:relative;box-shadow:0 0 0 3px #e63946,0 0 14px #e63946;animation:nacc 1s ease-in-out infinite}.wbtn.newacc::after{content:'NEW';position:absolute;top:-7px;left:-5px;background:#e63946;color:#fff;font:800 9px/13px system-ui;padding:0 5px;border-radius:7px;z-index:2}@keyframes nacc{50%{box-shadow:0 0 0 3px #ff8a93,0 0 22px #ff5a66}}
 .stab{flex:none;scroll-snap-align:center;white-space:nowrap;font-size:14px;padding:7px 14px;border-radius:999px}.stab.sel{background:var(--acc);border-color:#b8650a;color:#1d1d1f;font-weight:800}
 #sync{color:#fff;opacity:.75;font-size:12px;margin:0}
 .lvlist{flex:1;min-height:80px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
@@ -554,7 +554,7 @@ function kmSet(on){
 })();
 var SND={on:true};try{SND.on=localStorage.getItem('khmerSnd')!=='0'}catch(e){}
 var MUS={on:true,ctx:null,timer:0,t:0,step:0,playing:false};
-try{MUS.on=localStorage.getItem('khmerMus')!=='0'}catch(e){}
+MUS.on=false;
 (function(){
   const N={C4:261.63,D4:293.66,E4:329.63,G4:392,A4:440,C5:523.25,D5:587.33,E5:659.25,G5:783.99,A5:880,F4:349.23,B4:493.88};
   const MEL=['E5','G5','A5','G5','E5','D5','C5',0,'D5','E5','G5','E5','D5','C5','A4',0,'C5','D5','E5','G5','A5','G5','E5','D5','C5','E5','D5','A4','C5',0,0,0];
@@ -572,6 +572,7 @@ try{MUS.on=localStorage.getItem('khmerMus')!=='0'}catch(e){}
     MUS.timer=setTimeout(sched,180);
   }
   MUS.start=function(){
+    return; /* Khmer words only: no background music, so your own music can play */
     if(MUS.playing||!MUS.on||!SND.on)return;
     try{
       const AC=window.AudioContext||window.webkitAudioContext;if(!MUS.ctx){MUS.ctx=new AC();MUS.g=MUS.ctx.createGain();MUS.g.gain.value=MUS.v||.12;MUS.g.connect(MUS.ctx.destination)}
@@ -639,7 +640,8 @@ function tnStop(){tnTok++;tnSrcs.forEach(s=>{try{s.stop()}catch(e){}});tnSrcs=[]
 var audStat='';function setAud(t){audStat=t;const e=$('audst');if(e)e.textContent=t;const f=$('audst2');if(f)f.textContent=t}
 function unlockAudio(force){
   if(!force&&!SND.on)return; /* with sound off, never grab the phone's audio, so other apps' music keeps playing */
-  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}
+  return; /* no silent keep-alive loop: it would stop your own music */
   try{if(!window.__sil){ // a silent looping <audio> makes iPhones play Web Audio even when the silent switch is on
     const n=4000,u=new Uint8Array(44+n),dv=new DataView(u.buffer),w=(o,t)=>{for(let i=0;i<t.length;i++)u[o+i]=t.charCodeAt(i)};
     w(0,'RIFF');dv.setUint32(4,36+n,true);w(8,'WAVEfmt ');dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);dv.setUint32(24,8000,true);dv.setUint32(28,8000,true);dv.setUint16(32,1,true);dv.setUint16(34,8,true);w(36,'data');dv.setUint32(40,n,true);u.fill(128,44);
@@ -651,7 +653,8 @@ function tnCtxGet(){const AC=window.AudioContext||window.webkitAudioContext;if(!
 var AUD_GEST=false;
 function audioNudge(){
   if(!SND.on||!AUD_GEST)return;
-  try{if(window.__sil&&window.__sil.paused){const pr=window.__sil.play();if(pr&&pr.catch)pr.catch(()=>{})}else if(!window.__sil)unlockAudio()}catch(e){}
+  try{if(navigator.audioSession&&navigator.audioSession.type!=='ambient')navigator.audioSession.type='ambient'}catch(e){}
+  try{if(0&&window.__sil&&window.__sil.paused){const pr=window.__sil.play();if(pr&&pr.catch)pr.catch(()=>{})}else if(!window.__sil)unlockAudio()}catch(e){}
   try{if(tnCtx&&tnCtx.state==='closed')tnCtx=null;const c=tnCtxGet();if(c.state!=='running')c.resume();
     if(!c.__primed){c.__primed=1;const b=c.createBuffer(1,1,16000),n=c.createBufferSource();n.buffer=b;n.connect(c.destination);n.start(0)}}catch(e){}
   try{if(MUS.ctx&&MUS.ctx.state!=='running'&&MUS.ctx.state!=='closed')MUS.ctx.resume()}catch(e){}
