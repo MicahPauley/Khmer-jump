@@ -2645,6 +2645,25 @@ function invSockRow(it,n){
   }
   return row;
 }
+function invGemList(box){
+  box.appendChild(stEl('h3','','Your gem words'));
+  const byG={};for(const k in S.learned){const g0=comboGroup(k);if(g0)(byG[g0]=byG[g0]||[]).push(runeNorm(k))}
+  const wrap=stEl('div','');wrap.style.cssText='max-height:380px;overflow:auto;border:1px solid rgba(128,128,160,.35);border-radius:10px;text-align:left;position:relative';
+  let any=false;
+  for(let t=1;t<=40;t++){
+    const ex=byG[t];if(!ex||!ex.length)continue;any=true;
+    const hd=stEl('div','');hd.id='ivg'+t;hd.style.cssText='position:sticky;top:0;z-index:1;background:#1b2038;color:#fff;padding:6px 10px;font-weight:800;display:flex;align-items:center;gap:8px'+(INV.gsel===t?';outline:2px solid #ffc400;outline-offset:-2px':'');
+    const cv=document.createElement('canvas');cv.width=cv.height=28;drawRune(cv.getContext('2d'),t,14,14,12,true);hd.appendChild(cv);
+    hd.appendChild(stEl('span','',RUNES[t-1]+' Gem · '+ex.length+' word'+(ex.length>1?'s':'')));wrap.appendChild(hd);
+    const tb=document.createElement('table');tb.style.cssText='width:100%;border-collapse:collapse;font-size:14px';
+    for(const k of ex){const inf=(CINFO&&CINFO.get(k))||['',''],tr=document.createElement('tr');tr.style.borderTop='1px solid rgba(128,128,160,.25)';
+      [k,inf[0],inf[1]].forEach((x,n)=>{const td=document.createElement('td');td.textContent=x;td.style.cssText='padding:6px 8px;vertical-align:top'+(n===0?';font-size:18px;font-weight:700;padding-left:14px':n===2?';font-size:12px;opacity:.85':'');tr.appendChild(td)});tb.appendChild(tr)}
+    wrap.appendChild(tb);
+  }
+  if(!any)wrap.appendChild(stEl('p','hint','None yet. Learn combo words to earn gems and see their words here.'));
+  box.appendChild(wrap);
+  if(INV.gsel&&INV.gscroll){INV.gscroll=0;const h=document.getElementById('ivg'+INV.gsel);if(h)setTimeout(()=>{wrap.scrollTop=h.offsetTop;try{wrap.scrollIntoView({block:'nearest'})}catch(e){}},0)}
+}
 function invRenderGems(){
   const box=$('invp2');box.textContent='';
   if(!COMBO){box.appendChild(stEl('p','hint','Loading…'));return}
@@ -2664,7 +2683,7 @@ function invRenderGems(){
     c.fillStyle=av[t]?'#2e7d32':'#555';c.beginPath();c.arc(44,12,10,0,7);c.fill();c.fillStyle='#fff';c.font='bold 11px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(fmtK(av[t]),44,12);
     b.appendChild(cv);if(INV.gnew[t])b.classList.add('newacc');
     b.onclick=()=>{
-      if(!it){invMsg(RUNES[t-1]+' Gem · group '+t+' · '+av[t]+' free of '+tot[t]);return}
+      if(!it){INV.gsel=t;INV.gscroll=1;invMsg(RUNES[t-1]+' Gem · '+tot[t]+' word'+(tot[t]===1?'':'s')+' · '+av[t]+' free');invRender();return}
       const a=sockArr(it.key),n=sockN(it.kind,it.id);
       if(a.length>=n){invMsg('Every socket is full.');return}
       if(!av[t]){invMsg('You have no free '+RUNES[t-1]+' Gems.');return}
@@ -2677,6 +2696,8 @@ function invRenderGems(){
   }
   if(!any)box.appendChild(stEl('p','hint','Learn combo words to earn gems.'));
   box.appendChild(g);
+  box.appendChild(stEl('p','hint','Tap a gem to see which of your words earned it.'));
+  invGemList(box);
 }
 function invRenderFm(){
   const box=$('invp3');box.textContent='';
@@ -2726,7 +2747,7 @@ function invFrame(){
   INV._petFront=true;drawPetAt();
   INV.raf=requestAnimationFrame(invFrame);
 }
-function invOpen(){INV.gnew=null;INV.pend='';INV.tab=1;INV.ins='';INV.msg='';$('inv').classList.remove('hidden');invRender();if(!INV.raf){INV.t=0;INV.raf=requestAnimationFrame(invFrame)}}
+function invOpen(){INV.gsel=0;INV.gnew=null;INV.pend='';INV.tab=1;INV.ins='';INV.msg='';$('inv').classList.remove('hidden');invRender();if(!INV.raf){INV.t=0;INV.raf=requestAnimationFrame(invFrame)}}
 document.querySelectorAll('#invtabs button').forEach(b=>b.onclick=()=>{INV.tab=+b.dataset.t;if(INV.tab===1)INV.ins='';invRender()});
 (function(){const cv=$('invcv');
   cv.addEventListener('pointerdown',e=>{INV.drag=true;INV.lx=e.clientX;INV.hold=performance.now()+2500;try{cv.setPointerCapture(e.pointerId)}catch(_){}});
